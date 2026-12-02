@@ -3,12 +3,11 @@
 // @description     Converts an unsaved WME street segment into a river/forest/canal/other area polygon landmark.
 // @namespace       https://greasyfork.org/users/160654-waze-ukraine
 // @grant           none
-// @version         2026.07.30.001
+// @version         2026.12.02.001
 // @match           https://beta.waze.com/*editor*
 // @match           https://www.waze.com/*editor*
 // @exclude         https://www.waze.com/*user/*editor/*
 // @icon data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIGNIUk0AAHolAACAgwAA+f8AAIDpAAB1MAAA6mAAADqYAAAXb5JfxUYAAAc9SURBVHja7J3NSxxJFMDnmD8gVxECg3PwZEBIDsIu8RI9RQhD7oGF3M0HODiHmBxkYRIvwbASsgZnmxBh1I4OiiLGQMIgmw1mD6tLxDGZkCBh4y4TofYyNamU3dNV3fXxXtsN7yaM0795n/XeqxQhJOUnv87NgZLU1cntTN4hqqQ9V1wx/R1avW9CSCqFBUgm77gNIQrFTV2d3E6AhNMMN5N3SLZcUyIDMztWtCQWQCiMdG6KXHy6p0TSuSlCtS4BIiFtQ8XVTN5x07kpki3XlAGhJivxISH9hioQDAxi2n+gBnK79CLL+g1VMKjvyOQdd3P344kEiIB0jkyXKIyBmR0d2uGOLWz02/huKIFQGD3j60phsNph67uhA8I6cZUwIGgHOiA031AdUbFhrg1HjhaILr9x7kHFuqlCB4SGuJ0j00phZMu1b2WSQbvagQaITlPVM75uJSNHC6Q9V1zRkfxdfLpHzhc3wZgqNEAojO7ConIgtupVKIG83Hp3kr6scw8qymFAyDlQAWmYKqLDVEEKc9EA0VGngq4dYIFQU6W6NMJrx7Xf1n5KgEiEuDpg2DzrQAdkbGGjX1eIy2flbUPF1QSIoCPvGnU9X2ZvaTeyT6Hm6tK9hZsJEIEE0A9GofKJ0Of+q/3IZRKIMMAA4btG+Bd5ZblG2KdQ+RQpuoJqrsAAadU10lvaJfwTtVQCLfcABSQoqmKfg/ohueDuJUB0ASlV/upsFVXx2tE3W1US8iYmK8BUnS9uHnlxF9zvteP32n+xLSiCALK5+/GEjHb0lnZjdzoICgjNOXofbni+uK39ehPG8+qBtrL77dKL7LEHcvrWk8dB5RH2ieLIA6BY7zIBAUSkkqvDXPHSOTLdhJLJO257rriy9PrtqWMFJMh3mATCleKbcNqGiqu2KsHGgTQa3YgMEBXhblBJ5czYMmvGmlqTGpzcNulnjAMRPXh6Xj3Q7kf84AzM7HjCafi9cttQcfXRszdn0QOhHesiZx182Ks60hKF0zO+TtK5KR4QoT5HNRyjQOhQpl+oG1RUNA3EC1C2XCPdhUVPDUrnpspRfY9RINR/yLwESEC8AoKuUfcInCjRmlEgOhsXoABi85tM3nF/Wf7jxwSIZbPGdERKtxoZBdIx7MzHHYhfNUB0vNooEFq/Oi5AODPmZvKO239n7i5qpx4XM8ZqCxggtKioesYDi3SNuk1NOX3ryWNUmXrMofhqinEgIqV3bEITWNFumFaO3mr5PQ4w+KPm8t//BNbdGJ9yJCS2AkTniJptIKJVBbYD/+XWu5NQjnDdTN4hOgZyTMv7L1+PQAnSFBp5sabLatcJXQIQF5+SLdekNMVrxhFS52JzGxxmM9Y3W5XSFAqEhsFgmq2Z/l70voU/y2kVfVEtoc17YAd2VG+IMy3X1z4I9QWwERfYkbZL9xZuYjdhfPTVaoSCmq3LE0s3wA590gQSswm7/2pfyME3tkmQ1ODkNpbFASjLLbwvEWkCR7HrRNfiGdNmKzZA2NK938gbZiB01K5j2JlHA4Su2sAUefE5icjsI8oFZiK+xHSDnQoNac8VV1ABET0CZn+ZYSd2VYjz5+fm//H533oChBBC3n/5ag2IaB6C0qmHNVm2zBbfddmqYbz34UZzGBUlENlfp+7ueS85qB82P39rv97yb7sLi6QR1pfQAFl6/faUTJRlEwjvzIM+H3wtq1WjtmgeYtNksWtAgrr2aXGxY9iZRwOEHWMQ8R8yGbJuZx70Y+CXGaAAQrP0M2PL0gmZqvn2MDBEfgx0zhHcAZWfXJ5YuiFbXGQjnOtrH6wBCfId7FkIHV9AsyZWtLDImyvT/oP+GEQ+F+yZusCZiLB2yJS8bYvX9XxggTRGF6TPQfimNQRAvuvzBb8mVmYzKW+udM63q7wEAPya2LCXtrDNaqadedgtEiBaSUW7TqJkxzbL7jLawbaRggRCYYiOTvv110LWDtrU4LVIDRSQsPcSyvbUQnHmXtfygVsTK9vygynMFVlVC663N0qbzUH9EMtkruu39xHMVtIwl33xD+QwV/RWBqtAwpopr21BNg6hwmpHq3VP1oCw16fKwmDPGzBohsyac6s7F8M0vmELcfmR6KCdwcaB/PBzaSLs0CfvxE2fdZi4Dc4okP47c3dly+mY8w3+zAMUEGaeUDqa8jJTGPwGv4AGzPIZfoZQFgbbUoMJBpuVi65o0g6EDW1VzIBjMFO8doDZlxW2ckthsOvGCSHkyjKegR3WkXvVrIwDSQ1+gxHm2lQeBpbwVrREYhRI0BVGsqYq7BVHGMJc7UDYaMrrXhDZvipsMNgwl3YjWgHy6NmbsyrXZPTNVlFFU1FNlVIg7Fx5HDb86K5XaQUSl80LKmH4re/TDoSNpI7rHkW+6S3qhWORgNA9vD3j68296MdV/LpIzGoIY64SkdtgrdWHdAw7hBVTL4H/XC8x9b+ouqwyCMj/AwCMXYIhsNBg6AAAAABJRU5ErkJggg==
-// @require         https://update.greasyfork.org/scripts/450160/1704233/WME-Bootstrap.js
 // @downloadURL     https://update.greasyfork.org/scripts/457548/WME%20Street%20to%20River%20PLUS%20%28mod%29.user.js
 // @updateURL       https://update.greasyfork.org/scripts/457548/WME%20Street%20to%20River%20PLUS%20%28mod%29.meta.js
 // ==/UserScript==
@@ -24,22 +23,12 @@
 //    If the name has no width prefix, use the panel: either one width for the whole river (checkbox) or start and end selects.
 //    Optional "Attach at crossing": first segment crosses same-category POI — extend that POI (keeps existing outline). If end lies in the same POI, it is not treated as a separate donor (avoids merge-delete).
 // 4) Select the helper street
-// 5) Click the "Street to river" button
-// 4) Delete the helper street
-// 5) Edit the new landmark as you like
+// 5) Open Scripts > Street to River+ and choose an area type.
+// 6) Review the unsaved edits before saving in WME.
 //
 // Updated by: Eduardo Carvajal
 
 /* jshint esversion: 11 */
-/* global W */
-/* global I18n */
-/* global getWmeSdk */
-/* global OpenLayers */
-/* global $ */
-/* global require */
-
-console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it causes script error on load, details https://stackoverflow.com/questions/42036349/uncaught-typeerror-intermediate-value-is-not-a-function');
-
 (function () {
   const version = GM_info.script.version
 
@@ -68,189 +57,211 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
     return a.concat([11, 12, 13, 15, 17, 20, 25, 30, 40, 50, 80, 100, 120, 150, 180, 200])
   })()
 
-  function streetToRiver_bootstrap () {
-    $(document)
-      .on('bootstrap.wme', function () {
-        streetToRiver_init()
-      })
-  }
-
-  function streetToRiver_init () {
+  async function streetToRiver_init (sdk) {
     const defaultWidth = 15
-    var scriptLanguage = 'us'
+    const { Segments, Streets, Venues } = sdk.DataModel
+    const { localeCode } = await sdk.Settings.getLocale()
+    const locale = localeCode.toLowerCase().replace(/_/g, '-')
+    const scriptLanguage = locale === 'pt-br' ? locale : locale.split('-')[0]
     var langText
     var _sdkShortcutDefs
+    let converting = false
+    intLanguageStrings()
 
-    function insertButtons () {
-      if (W.selectionManager.getSelectedWMEFeatures().length === 0)
-        return
-
-      var btn0 = $('<wz-button size="sm" color="submit" title="' + getString(idTitle) + '">' + getString(idStreetToOther) + '</wz-button>')
-      btn0.click(doOther)
-
-      var btn1 = $('<wz-button size="sm" color="submit" title="' + getString(idTitle) + '">' + getString(idStreetToRiver) + '</wz-button>')
-      btn1.click(doRiver)
-
-      var btn2 = $('<wz-button size="sm" color="submit" title="' + getString(idTitle) + '">' + getString(idStreetToForest) + '</wz-button>')
-      btn2.click(doForest)
-      var btn3 = $('<wz-button size="sm" color="submit" title="' + getString(idTitle) + '">' + getString(idStreetToCanal) + '</wz-button>')
-      btn3.click(doCanal)
-
-      var selRiverWidth = $('<wz-select name="riverWidth" />')
-      for (let w = 0; w < WIDTH_SELECT_VALUES.length; w++) {
-        selRiverWidth.append($(`<wz-option value="${WIDTH_SELECT_VALUES[w]}">${WIDTH_SELECT_VALUES[w]}</wz-option>`))
-      }
-      selRiverWidth.change(function () {
-        setLastRiverWidth(this.value)
-        if (chkUniformWidth.prop('checked')) {
-          setLastRiverWidthEnd(this.value)
-          selRiverWidthEnd.val(this.value)
-        }
-      })
-
-      var lastRiverWidth = getLastRiverWidth(defaultWidth)
-      console_log('Last river width: ' + lastRiverWidth)
-      selRiverWidth.val(lastRiverWidth)
-
-      var selRiverWidthEnd = $('<wz-select name="riverWidthEnd" />')
-      for (let we = 0; we < WIDTH_SELECT_VALUES.length; we++) {
-        selRiverWidthEnd.append($(`<wz-option value="${WIDTH_SELECT_VALUES[we]}">${WIDTH_SELECT_VALUES[we]}</wz-option>`))
-      }
-      selRiverWidthEnd.change(function () {
-        setLastRiverWidthEnd(this.value)
-      })
-      var lastRiverWidthEnd = getLastRiverWidthEnd(defaultWidth)
-      selRiverWidthEnd.val(lastRiverWidthEnd)
-      if (getLastRiverWidthUniform(true)) {
-        setLastRiverWidthEnd(lastRiverWidth)
-        selRiverWidthEnd.val(lastRiverWidth)
-      }
-
-      var chkUniformWidth = $('<wz-checkbox name="_riverWidthUniform">' + getString(idWidthUniform) + '</wz-checkbox>')
-      chkUniformWidth.prop('checked', getLastRiverWidthUniform(true))
-      chkUniformWidth.change(function () {
-        setLastRiverWidthUniform(this.checked)
-        if (this.checked) {
-          var v = selRiverWidth.val()
-          setLastRiverWidthEnd(v)
-          selRiverWidthEnd.val(v)
-        }
-        updateRiverWidthPanelTaperVisibility()
-      })
-
-      var wrapTaperWidths = $('<span class="str2riv-taper-widths" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px" />')
-      wrapTaperWidths.append($('<wz-label html-for>' + getString(idWidthEnd) + '</wz-label>'))
-      wrapTaperWidths.append(selRiverWidthEnd)
-
-      function updateRiverWidthPanelTaperVisibility () {
-        var showTaper = !chkUniformWidth.prop('checked')
-        wrapTaperWidths.css('display', showTaper ? 'inline-flex' : 'none')
-      }
-      updateRiverWidthPanelTaperVisibility()
-
-      var chk = $('<wz-checkbox title="' + getString(idUnlimitedSize) + '" name="_isUnlimitedSize" >' + getString(idUnlimitedSize) + '</wz-checkbox>')
-      chk.prop('checked', getLastIsUnlimitedSize(false))
-      chk.change(function () {
-        setLastIsUnlimitedSize(this.checked)
-      })
-      var chkDel = $('<wz-checkbox name="_isDeleteSegment" >' + getString(idDeleteSegment) + '</wz-checkbox>')
-      chkDel.prop('checked', getLastIsDeleteSegment(true))
-      chkDel.change(function () {
-        setLastIsDeleteSegment(this.checked)
-      })
-
-      var chkAttachCrossing = $('<wz-checkbox name="_riverAttachCrossing">' + getString(idAttachCrossing) + '</wz-checkbox>')
-      chkAttachCrossing.prop('checked', getLastAttachCrossing(false))
-      chkAttachCrossing.change(function () {
-        setLastAttachCrossing(this.checked)
-      })
-
-      var chkEndCapRound = $('<wz-checkbox name="_riverEndCapRound">' + getString(idEndCapRound) + '</wz-checkbox>')
-      chkEndCapRound.prop('checked', getLastEndCapRound(true))
-      chkEndCapRound.change(function () {
-        setLastEndCapRound(this.checked)
-      })
-
-      var cnt = $('<div class="form-group" />')
-      var label = $('<wz-label><a href="https://github.com/waze-ua/wme-street-to-river-plus-mod" target="_blank">Street to River+ (Mod) v' + version + '</a></wz-label>')
-      cnt.append(label)
-
-      var divGroup1 = $('<div class="controls-container" />')
-      divGroup1.append($('<wz-label html-for>' + getString(idWidth) + '</wz-label>'))
-      divGroup1.append(selRiverWidth)
-      divGroup1.append(wrapTaperWidths)
-      divGroup1.append(chkUniformWidth)
-
-      var divGroup2 = $('<div class="controls-container" />')
-      divGroup2.append(chk)
-      divGroup2.append(chkDel)
-      divGroup2.append(chkAttachCrossing)
-      divGroup2.append(chkEndCapRound)
-
-      var divGroup3 = $('<div class="controls-container" />')
-      divGroup3.append(btn0)
-      divGroup3.append(btn1)
-      divGroup3.append(btn2)
-      divGroup3.append(btn3)
-
-      cnt.append(divGroup1)
-      cnt.append(divGroup2)
-      cnt.append(divGroup3)
-
-      $('#segment-edit-general form.attributes-form').after(cnt)
-
-      console_log('Street to River Language: ' + scriptLanguage)
-      console_log('Street to river PLUS initialized')
+    function reportError (error) {
+      console.error('[Street to River+]', error)
+      alert('Street to River+: ' + error.message)
     }
 
-    function doPOI (ev, typ) {
-      var convertOK
-      var foundSelectedSegment = false
+    const isNewSegment = segmentId => sdk.DataModel.isNew({ dataModelName: 'segments', objectId: segmentId })
 
-      var isUnlimitedSize = getLastIsUnlimitedSize(false)
-      var isDeleteSegment = getLastIsDeleteSegment(true)
+    async function selectedSegments () {
+      const selection = await sdk.Editing.getSelection()
+      if (selection?.objectType !== 'segment') return []
+      return [...selection.ids].reverse()
+    }
 
-      // 2014-01-09: Search for helper street. If found create or expand a river
-      for (var s = W.selectionManager.getSelectedWMEFeatures().length - 1; s >= 0; s--) {
-        var sel = W.selectionManager.getSelectedWMEFeatures()[s]._wmeObject
-        if (sel.type === 'segment') {
-          // found segment
-          foundSelectedSegment = true
-          convertOK = convertToLandmark(sel, typ, isUnlimitedSize)
-          if (convertOK && isDeleteSegment) {
-            var SsDel = getSegmentSdk()
-            if (SsDel && sel.attributes && sel.attributes.id != null) {
-              try {
-                SsDel.deleteSegment({ segmentId: Number(sel.attributes.id) })
-              } catch (eDel) {
-                console_log('Street to River+: Segments.deleteSegment: ' + eDel)
-              }
-            } else {
-              console_log('Street to River+: helper delete needs SDK.DataModel.Segments.deleteSegment')
-            }
+    async function doPOI (category) {
+      if (converting) return
+      converting = true
+      let completed = 0
+      let segmentId
+      let venueChange
+      let venueToSelect
+      try {
+        const ids = await selectedSegments()
+        const isUnlimitedSize = getLastIsUnlimitedSize(false)
+        const isDeleteSegment = getLastIsDeleteSegment(true)
+        let eligible = false
+        for (const id of ids) {
+          segmentId = id
+          venueChange = null
+          if (!await isNewSegment(id)) continue
+          eligible = true
+          const segment = await Segments.getById({ segmentId: id })
+          if (!segment) throw new Error('The helper segment is no longer available.')
+          const street = segment.primaryStreetId == null ? null : await Streets.getById({ streetId: segment.primaryStreetId })
+          if (!street && segment.primaryStreetId != null) throw new Error('The helper street name is no longer available.')
+          const edit = await convertToLandmark(segment, street?.name, category, isUnlimitedSize)
+          if (!edit) continue
+          const venueId = edit.venueId ?? String(await Venues.addVenue({ category, geometry: edit.geometry }))
+          if (!edit.venueId) venueChange = 'Created POI ' + venueId + '.'
+          if (edit.venueId || edit.name !== undefined) {
+            const changes = edit.venueId ? { geometry: edit.geometry } : {}
+            if (edit.name !== undefined) changes.name = edit.name
+            await Venues.updateVenue({ venueId, ...changes })
+            if (edit.venueId) venueChange = 'Updated POI ' + venueId + '.'
+          }
+          if (edit.donorId) {
+            await Venues.deleteVenue({ venueId: edit.donorId })
+            venueChange += ' Removed donor POI ' + edit.donorId + '.'
+          }
+          if (edit.clearAddress) await clearVenueAddress(venueId)
+          if (isDeleteSegment && await isNewSegment(id)) await Segments.deleteSegment({ segmentId: id })
+          if (edit.select) venueToSelect = venueId
+          completed++
+        }
+        if (!eligible) alert(getString(idNoUsavedStreet))
+        if (venueToSelect) {
+          try {
+            await sdk.Editing.setSelection({ selection: { objectType: 'venue', ids: [venueToSelect] } })
+          } catch (error) {
+            console.warn('[Street to River+] WME could not select the converted POI', venueToSelect, error)
+            await sdk.Editing.clearSelection()
+            alert('Street to River+: Conversion completed, but WME could not select the POI. Select it on the map.')
           }
         }
+      } catch (error) {
+        const context = [completed ? `${completed} conversion(s) completed.` : '', venueChange,
+          venueChange ? `Review the unsaved edits for helper segment ${segmentId} or use WME Undo.` : ''].filter(Boolean).join(' ')
+        reportError(new Error([error.message, context].filter(Boolean).join(' '), { cause: error }))
+      } finally {
+        converting = false
       }
-      if (!foundSelectedSegment) {
-        alert(getString(idNoUsavedStreet))
+    }
+
+    async function clearVenueAddress (venueId) {
+      const address = await Venues.getAddress({ venueId })
+      const hasStreet = value => value.street && !value.street.isEmpty && !!value.street.name
+      if (!hasStreet(address) && !address.houseNumber) return
+      const addressData = hasStreet(address) ? {
+        streetName: '',
+        ...(address.city?.name != null && { cityName: address.city.name }),
+        ...(address.state && { stateId: address.state.id }),
+        ...(address.country && { countryId: address.country.id })
+      } : {}
+      await Venues.updateAddress({ venueId, addressData: { ...addressData, houseNumber: '' } })
+      const updated = await Venues.getAddress({ venueId })
+      if (hasStreet(updated) || updated.houseNumber ||
+          ['city', 'state', 'country'].some(key => address[key]?.id !== updated[key]?.id)) {
+        throw new Error('WME did not clear the POI street and house number without changing its location.')
+      }
+    }
+
+    async function mountPanel () {
+      const { tabLabel, tabPane } = await sdk.Sidebar.registerScriptTab()
+      tabLabel.textContent = 'Street to River+'
+      const panel = document.createElement('div')
+      const heading = document.createElement('p')
+      const link = document.createElement('a')
+      link.href = 'https://github.com/waze-ua/wme-street-to-river-plus-mod'
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.textContent = 'Street to River+ (mod) v' + version
+      heading.append(link)
+      panel.append(heading)
+
+      function control (title, input) {
+        const label = document.createElement('label')
+        label.style.display = 'block'
+        label.append(title + ' ', input)
+        panel.append(label)
+        return label
       }
 
-    }
+      function widthInput (title, value, onChange) {
+        const select = document.createElement('select')
+        for (const width of new Set([...WIDTH_SELECT_VALUES, value])) {
+          const option = document.createElement('option')
+          option.value = width
+          option.textContent = width
+          select.append(option)
+        }
+        select.value = value
+        select.addEventListener('change', () => onChange(select.value))
+        return { select, label: control(title, select) }
+      }
 
-    function doRiver (ev) {
-      doPOI(ev, 'RIVER_STREAM')
-    }
+      function checkbox (title, checked, onChange) {
+        const input = document.createElement('input')
+        input.type = 'checkbox'
+        input.checked = !!checked
+        input.addEventListener('change', () => onChange(input.checked))
+        control(title, input)
+        return input
+      }
 
-    function doForest (ev) {
-      doPOI(ev, 'FOREST_GROVE')
-    }
+      const start = widthInput(getString(idWidth), getLastRiverWidth(defaultWidth), value => {
+        setLastRiverWidth(value)
+        if (uniform.checked) syncWidths()
+      })
+      const end = widthInput(getString(idWidthEnd), getLastRiverWidthEnd(defaultWidth), setLastRiverWidthEnd)
+      function syncWidths () {
+        const value = start.select.value
+        if (end.select.value !== value && !Array.from(end.select.options).some(option => option.value === value)) {
+          const option = document.createElement('option')
+          option.value = value
+          option.textContent = value
+          end.select.append(option)
+        }
+        setLastRiverWidthEnd(value)
+        end.select.value = value
+      }
+      const uniform = checkbox(getString(idWidthUniform), getLastRiverWidthUniform(true), checked => {
+        setLastRiverWidthUniform(checked)
+        end.label.style.display = checked ? 'none' : 'block'
+        if (checked) syncWidths()
+      })
+      if (uniform.checked) {
+        end.label.style.display = 'none'
+        syncWidths()
+      }
+      checkbox(getString(idUnlimitedSize), getLastIsUnlimitedSize(false), setLastIsUnlimitedSize)
+      checkbox(getString(idDeleteSegment), getLastIsDeleteSegment(true), setLastIsDeleteSegment)
+      checkbox(getString(idAttachCrossing), getLastAttachCrossing(false), setLastAttachCrossing)
+      checkbox(getString(idEndCapRound), getLastEndCapRound(true), setLastEndCapRound)
 
-    function doOther (ev) {
-      doPOI(ev, 'OTHER')
-    }
-
-    function doCanal (ev) {
-      doPOI(ev, 'CANAL')
+      const buttons = [
+        [idStreetToOther, 'OTHER'], [idStreetToRiver, 'RIVER_STREAM'],
+        [idStreetToForest, 'FOREST_GROVE'], [idStreetToCanal, 'CANAL']
+      ].map(([label, category]) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = getString(label)
+        button.title = getString(idTitle)
+        button.disabled = true
+        button.addEventListener('click', () => doPOI(category))
+        panel.append(button)
+        return button
+      })
+      tabPane.append(panel)
+      let revision = 0
+      const refresh = async () => {
+        const current = ++revision
+        for (const button of buttons) button.disabled = true
+        try {
+          for (const segmentId of await selectedSegments()) {
+            if (await isNewSegment(segmentId)) {
+              if (current === revision) for (const button of buttons) button.disabled = false
+              break
+            }
+          }
+        } catch (error) {
+          if (current === revision) console.error('[Street to River+] Could not read selected segments', error)
+        }
+      }
+      sdk.Events.on({ eventName: 'wme-selection-changed', eventHandler: refresh })
+      await refresh()
     }
 
     function CalcRL (components) {
@@ -265,13 +276,6 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
       return area < 0 ? 1 : -1 // 1 - по часовой, -1 - против часовой
     }
 
-    function uniq (a) {
-      var seen = {}
-      return a.filter(function (item) {
-        return seen.hasOwnProperty(item) ? false : (seen[item] = true)
-      })
-    }
-
     function clampWidthMeters (n, fallbackMeters) {
       var x = Number(n)
       var fb = Number(fallbackMeters)
@@ -283,7 +287,7 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
     function parseWidthRangeMetersFromName (name) {
       if (!name || typeof name !== 'string') return null
       var s = name.trim()
-      var mRange = /^(\d+(?:\.\d+)?)\s*(m|м)\s*[-–—]\s*(\d+(?:\.\d+)?)\s*(m|м)\b/i
+      var mRange = /^(\d+(?:\.\d+)?)\s*(m|м)\s*[-–—]\s*(\d+(?:\.\d+)?)\s*(m|м)(?![\p{L}\p{N}_])/iu
       if (mRange.test(s)) {
         return {
           start: clampWidthMeters(RegExp.$1, defaultWidth),
@@ -304,16 +308,14 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
     function parseSingleWidthMetersFromName (name) {
       if (!name || typeof name !== 'string') return null
       var s = name.trim()
-      if (/^(\d+(?:\.\d+)?)\s*(m|м)\b/i.test(s))
+      if (/^(\d+(?:\.\d+)?)\s*(m|м)(?![\p{L}\p{N}_])/iu.test(s))
         return clampWidthMeters(RegExp.$1, defaultWidth)
       if (/^(\d+(?:\.\d+)?)\s*ft\b/i.test(s))
         return clampWidthMeters(parseFloat(RegExp.$1) * 0.3048, defaultWidth)
       return null
     }
 
-    function getRiverWidthRangeFromStreetAndPanel (street) {
-      var name = street && street.attributes && street.attributes.name
-        ? String(street.attributes.name).trim() : ''
+    function getRiverWidthRangeFromStreetAndPanel (name) {
       var range = parseWidthRangeMetersFromName(name)
       if (range) return range
       var one = parseSingleWidthMetersFromName(name)
@@ -333,10 +335,8 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
       if (n === 1) return [clampWidthMeters(wStart, defaultWidth)]
       var cumulative = [0]
       var total = 0
-      var proj = W.map.getProjectionObject()
       for (var i = 0; i < n - 1; i++) {
-        var ls = new OpenLayers.Geometry.LineString([vertices[i], vertices[i + 1]])
-        total += ls.getGeodesicLength(proj)
+        total += geodesicDistance(vertices[i], vertices[i + 1])
         cumulative.push(total)
       }
       var out = []
@@ -422,7 +422,7 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
       for (var k = 0; k < n; k++) r.push(pts[(i + k) % n])
       var idx0inR = (n - i) % n
       if (idx0inR >= 1 && idx0inR <= jR) return null
-      var out = [r[0], new OpenLayers.Geometry.Point(I.x, I.y)]
+      var out = [r[0], point(I.x, I.y)]
       for (k = jR + 1; k < n; k++) out.push(r[k])
       var startIdx = idx0inR === 0 ? 0 : idx0inR - jR + 1
       var m = out.length
@@ -502,8 +502,7 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
         var j = (i + 1) % n
         var a = polyPoints[i]
         var b = polyPoints[j]
-        if (!a || !b || typeof a.distanceTo !== 'function') continue
-        var elen = a.distanceTo(b)
+        var elen = distanceXY(a, b)
         if (elen < 1e-8) continue
         var mx = (a.x + b.x) * 0.5
         var my = (a.y + b.y) * 0.5
@@ -547,8 +546,8 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
       var Qx = L.x + dcx * (capLen * t2) - axisUx * depth
       var Qy = L.y + dcy * (capLen * t2) - axisUy * depth
       polyPoints.splice(i + 1, 0,
-        new OpenLayers.Geometry.Point(Px, Py),
-        new OpenLayers.Geometry.Point(Qx, Qy))
+        point(Px, Py),
+        point(Qx, Qy))
     }
 
     /** Two extra vertices on each end cap (45° style bevel along river axis). */
@@ -578,903 +577,250 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
       chamferRiverCapAtEdge(polyPoints, idx1, uE.ux, uE.uy)
     }
 
-    /**
-     * Per-script SDK from WME (see https://www.waze.com/editor/sdk/ — `getWmeSdk`).
-     * Globals `SDK` / `sdk` are often incomplete; DataModel mutations need this instance when present.
-     */
-    var _wmeSdkScriptInstance = null
-    function getWmeSdkScriptInstance () {
-      if (_wmeSdkScriptInstance) return _wmeSdkScriptInstance
-      try {
-        var gw = typeof window !== 'undefined' && typeof window.getWmeSdk === 'function' ? window.getWmeSdk : (typeof getWmeSdk === 'function' ? getWmeSdk : null)
-        if (!gw) return null
-        var sid = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.uuid) ? String(GM_info.script.uuid) : '457548'
-        var sname = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.name) ? String(GM_info.script.name) : 'WME Street to River PLUS (mod)'
-        var z = gw({ scriptId: sid, scriptName: sname })
-        if (z && z.DataModel) _wmeSdkScriptInstance = z
-      } catch (e) {
-        console_log('Street to River+: getWmeSdk: ' + e)
+    const earthRadius = 6378137
+    const radians = Math.PI / 180
+    const point = (x, y) => ({ x, y })
+    const distanceXY = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
+
+    function project ([lon, lat]) {
+      if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 85.05112878)
+        throw new Error('Geometry is outside the supported coordinate range.')
+      return point(lon * radians * earthRadius, Math.asinh(Math.tan(lat * radians)) * earthRadius)
+    }
+
+    function unproject ({ x, y }) {
+      return [x / earthRadius / radians, Math.atan(Math.sinh(y / earthRadius)) / radians]
+    }
+
+    function geodesicDistance (a, b) {
+      const [lonA, latA] = unproject(a).map(value => value * radians)
+      const [lonB, latB] = unproject(b).map(value => value * radians)
+      const h = Math.sin((latB - latA) / 2) ** 2 + Math.cos(latA) * Math.cos(latB) * Math.sin((lonB - lonA) / 2) ** 2
+      return 2 * earthRadius * Math.asin(Math.sqrt(Math.min(1, h)))
+    }
+
+    function openRing (points) {
+      const result = points.filter((p, i) => i === 0 || distanceXY(p, points[i - 1]) > 1e-7)
+      if (result.length > 1 && distanceXY(result[0], result.at(-1)) <= 1e-7) result.pop()
+      return result
+    }
+
+    function polygon (points) {
+      const ring = openRing(points)
+      const origin = ring[0]
+      const area = ring.reduce((sum, a, i) => {
+        const b = ring[(i + 1) % ring.length]
+        return sum + (a.x - origin.x) * (b.y - origin.y) - (b.x - origin.x) * (a.y - origin.y)
+      }, 0)
+      if (ring.length < 3 || !Number.isFinite(area) || Math.abs(area) < 1e-10 || riverRingSelfIntersects(ring))
+        throw new Error('The resulting polygon is degenerate or self-intersecting.')
+      const coordinates = ring.map(unproject)
+      if (coordinates.some(([lon, lat]) => Math.abs(lon) > 180 || Math.abs(lat) > 85.05112878))
+        throw new Error('The resulting polygon crosses the supported coordinate range.')
+      return { type: 'Polygon', coordinates: [[...coordinates, [...coordinates[0]]]] }
+    }
+
+    function onEdge (p, a, b) {
+      const dx = b.x - a.x
+      const dy = b.y - a.y
+      const length = Math.hypot(dx, dy)
+      if (!length) return distanceXY(p, a) <= 1e-7
+      const along = ((p.x - a.x) * dx + (p.y - a.y) * dy) / length
+      return along >= -1e-7 && along <= length + 1e-7 &&
+        Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) <= 1e-7 * length
+    }
+
+    function isIntersectingLines (a, b, c, d) {
+      return !!segmentProperIntersectionXY(a, b, c, d) ||
+        onEdge(a, c, d) || onEdge(b, c, d) || onEdge(c, a, b) || onEdge(d, a, b)
+    }
+
+    function inRing (p, ring) {
+      let inside = false
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i]
+        const b = ring[(i + 1) % ring.length]
+        if (onEdge(p, a, b)) return true
+        if ((a.y > p.y) !== (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y))
+          inside = !inside
       }
-      return _wmeSdkScriptInstance
+      return inside
     }
 
-    function wmeSdkRootCandidates () {
-      var list = []
-      function add (x) {
-        if (x && list.indexOf(x) < 0) list.push(x)
-      }
-      try {
-        add(getWmeSdkScriptInstance())
-        if (typeof SDK !== 'undefined' && SDK) add(SDK)
-        if (typeof sdk !== 'undefined' && sdk) add(sdk)
-      } catch (e) {}
-      return list
+    function contains (venue, p) {
+      return inRing(p, venue.rings[0]) && !venue.rings.slice(1).some(ring => inRing(p, ring))
     }
 
-    function wmeVenueSdkScore (r) {
-      if (!r || !r.DataModel || !r.DataModel.Venues) return 0
-      var V = r.DataModel.Venues
-      var s = 0
-      if (typeof V.addVenue === 'function') s += 200
-      if (typeof V.updateVenue === 'function') s += 80
-      if (typeof V.updateAddress === 'function') s += 40
-      if (typeof V.deleteVenue === 'function') s += 40
-      if (typeof V.getById === 'function') s += 10
-      return s
+    function crossings (ring, a, b) {
+      return ring.flatMap((p, index) => {
+        const q = ring[(index + 1) % ring.length]
+        const hit = intersectionOnSegmentsClampedXY(a, b, p, q)
+        return hit ? [{ index, hit }] : []
+      })
     }
 
-    function wmeSegmentSdkScore (r) {
-      if (!r || !r.DataModel || !r.DataModel.Segments) return 0
-      var S = r.DataModel.Segments
-      var s = 0
-      if (typeof S.deleteSegment === 'function') s += 100
-      if (typeof S.getById === 'function') s += 10
-      return s
+    function crossesBoundary (venue, a, b) {
+      const startInside = contains(venue, a)
+      const endInside = contains(venue, b)
+      if (startInside && endInside) return false
+      const hits = venue.rings.flatMap(ring => crossings(ring, a, b).map(({ hit }) => hit))
+        .filter(hit => distanceXY(a, hit) > 1e-7 && distanceXY(b, hit) > 1e-7)
+        .sort((p, q) => distanceXY(a, p) - distanceXY(a, q))
+      if (startInside !== endInside) return hits.length > 0
+      return hits.some((p, i) => {
+        const q = hits[i + 1]
+        if (!q || distanceXY(p, q) <= 1e-7) return false
+        const midpoint = point((p.x + q.x) / 2, (p.y + q.y) / 2)
+        return contains(venue, midpoint) && !venue.rings.some(ring =>
+          ring.some((r, j) => onEdge(midpoint, r, ring[(j + 1) % ring.length])))
+      })
     }
 
-    function pickWmeSdkRootByScore (scorer) {
-      var candidates = wmeSdkRootCandidates()
-      var best = null
-      var bestScore = -1
-      for (var ci = 0; ci < candidates.length; ci++) {
-        var sc = scorer(candidates[ci])
-        if (sc > bestScore) {
-          bestScore = sc
-          best = candidates[ci]
+    function closestIndex (points, target) {
+      return points.reduce((best, p, i) => distanceXY(p, target) < distanceXY(points[best], target) ? i : best, 0)
+    }
+
+    function donorRing (main, donor, start, end) {
+      const [outer] = main.rings
+      const [other] = donor.rings
+      const at = closestIndex(outer, start)
+      const from = closestIndex(other, end)
+      const direction = CalcRL(outer) === CalcRL(other) ? 1 : -1
+      const rotated = other.map((_, i) => other[(from + direction * i + other.length) % other.length])
+      return [...outer.slice(0, at + 1), ...rotated, ...outer.slice(at + 1)]
+    }
+
+    function lineIntersection (a, b, c, d) {
+      const rx = b.x - a.x, ry = b.y - a.y
+      const sx = d.x - c.x, sy = d.y - c.y
+      const denominator = rx * sy - ry * sx
+      if (Math.abs(denominator) <= 1e-10 * Math.hypot(rx, ry) * Math.hypot(sx, sy)) return null
+      const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / denominator
+      return point(a.x + t * rx, a.y + t * ry)
+    }
+
+    function ribbon (vertices, widths, first, outside, unlimited) {
+      const last = unlimited ? vertices.length - 1 : Math.min(vertices.length - 1, first + 26)
+      const left = []
+      const right = []
+      let previous
+      let capStart, capEnd
+      for (let i = first; i < last; i++) {
+        const a = vertices[i], b = vertices[i + 1]
+        const { ux, uy } = segmentUnitXY(a, b)
+        const offset = (p, width, side) => {
+          const delta = side * width * Math.cosh(p.y / earthRadius) / 2
+          return point(p.x + uy * delta, p.y - ux * delta)
         }
-      }
-      return bestScore > 0 ? best : null
-    }
-
-    function getWmeSdkRoot () {
-      var v = pickWmeSdkRootByScore(wmeVenueSdkScore)
-      if (v) return v
-      return pickWmeSdkRootByScore(wmeSegmentSdkScore)
-    }
-
-    function getVenueSdk () {
-      var r = pickWmeSdkRootByScore(wmeVenueSdkScore)
-      return r && r.DataModel && r.DataModel.Venues ? r.DataModel.Venues : null
-    }
-
-    function sdkGeoJsonToOl (gj) {
-      if (!gj) return null
-      try {
-        if (W.userscripts && typeof W.userscripts.toOLGeometry === 'function')
-          return W.userscripts.toOLGeometry(gj)
-      } catch (e1) {}
-      try {
-        var fmt = new OpenLayers.Format.GeoJSON()
-        var parsed = fmt.read(typeof gj === 'string' ? gj : JSON.stringify(gj))
-        if (parsed && parsed.geometry) return parsed.geometry
-        if (parsed && parsed.CLASS_NAME) return parsed
-      } catch (e2) {}
-      return null
-    }
-
-    /** OpenLayers geometry for a venue model (prefer WME SDK to avoid deprecated direct .geometry access). */
-    function venueGeometryOl (venueFeature) {
-      var Vs = getVenueSdk()
-      if (Vs && venueFeature && venueFeature.attributes && venueFeature.attributes.id != null) {
-        try {
-          var dto = Vs.getById({ venueId: String(venueFeature.attributes.id) })
-          if (dto && dto.geometry) {
-            var g = sdkGeoJsonToOl(dto.geometry)
-            if (g) return g
+        const la = offset(a, widths[i], 1), lb = offset(b, widths[i + 1], 1)
+        const ra = offset(a, widths[i], -1), rb = offset(b, widths[i + 1], -1)
+        if (i === first) capStart = distanceXY(la, ra)
+        if (i >= outside) {
+          const join = (edge, start, end) => {
+            const intersection = edge && lineIntersection(...edge, start, end)
+            // Near reversals can otherwise send an offset intersection far from the helper.
+            return intersection && distanceXY(a, intersection) <= 4 * distanceXY(a, start) ? intersection : start
           }
-        } catch (e) {
-          console_log('venueGeometryOl: ' + e)
+          left.push(join(previous?.left, la, lb))
+          right.push(join(previous?.right, ra, rb))
         }
+        previous = { left: [la, lb], right: [ra, rb] }
+        capEnd = distanceXY(lb, rb)
       }
-      return venueFeature.geometry
+      left.push(previous.left[1])
+      right.push(previous.right[1])
+      const points = [left[0], ...right, ...left.slice(1).reverse()]
+      if (getLastEndCapRound(true) && points.length >= 4)
+        applyRiverEndCapChamfers45(points, vertices.slice(0, last + 1), first, widths, capStart, capEnd)
+      return points
     }
 
-    function getSegmentSdk () {
-      var r = pickWmeSdkRootByScore(wmeSegmentSdkScore)
-      return r && r.DataModel && r.DataModel.Segments ? r.DataModel.Segments : null
-    }
-
-    /** OpenLayers geometry for a segment model (prefer SDK — avoids deprecated sel.geometry on segments). */
-    function segmentGeometryOl (segmentFeature) {
-      var Ss = getSegmentSdk()
-      if (Ss && segmentFeature && segmentFeature.attributes && segmentFeature.attributes.id != null) {
-        try {
-          var sid = Number(segmentFeature.attributes.id)
-          var sdto = Ss.getById({ segmentId: sid })
-          if (sdto && sdto.geometry) {
-            var g = sdkGeoJsonToOl(sdto.geometry)
-            if (g) return g
-          }
-        } catch (e) {
-          console_log('segmentGeometryOl: ' + e)
-        }
-      }
-      return segmentFeature.geometry
-    }
-
-    /** Commit venue polygon via SDK (replaces deprecated UpdateFeatureGeometry for venues). */
-    function commitVenueGeometryOl (venueFeature, olPolygon, extraFields) {
-      var Vs = getVenueSdk()
-      if (!Vs || !venueFeature || venueFeature.attributes.id == null) {
-        console_log('Street to River+: commitVenueGeometryOl: SDK or venue id missing')
-        return false
-      }
-      try {
-        var args = { venueId: String(venueFeature.attributes.id), geometry: W.userscripts.toGeoJSONGeometry(olPolygon) }
-        if (extraFields && typeof extraFields === 'object') {
-          for (var ek in extraFields) {
-            if (Object.prototype.hasOwnProperty.call(extraFields, ek))
-              args[ek] = extraFields[ek]
-          }
-        }
-        Vs.updateVenue(args)
-        return true
-      } catch (e) {
-        console_log('Street to River+: commitVenueGeometryOl: ' + e)
-        return false
-      }
-    }
-
-    /** Clear street/house on river venue via SDK (replaces deprecated UpdateFeatureAddress / repository arg). */
-    function applyRiverVenueAddressClearSdk (venueFeature) {
-      var Vs = getVenueSdk()
-      if (!Vs || !venueFeature || venueFeature.attributes.id == null) {
-        console_log('Street to River+: applyRiverVenueAddressClearSdk: SDK or venue missing')
-        return false
-      }
-      var vid = String(venueFeature.attributes.id)
-      var patch = { venueId: vid, houseNumber: '' }
-      if (typeof venueFeature.getAddress === 'function' && W && W.model) {
-        try {
-          var addrModel = venueFeature.getAddress(W.model)
-          if (addrModel && addrModel.attributes) {
-            var a = addrModel.attributes
-            if (a.streetID != null && a.streetID !== '')
-              patch.streetId = null
-          }
-        } catch (e0) {
-          console_log('Street to River+: getAddress(W.model): ' + e0)
-        }
-      }
-      try {
-        Vs.updateAddress(patch)
-        return true
-      } catch (e) {
-        console_log('Street to River+: applyRiverVenueAddressClearSdk: ' + e)
-        try {
-          Vs.updateAddress({ venueId: vid, houseNumber: '' })
-          return true
-        } catch (e2) {
-          console_log('Street to River+: applyRiverVenueAddressClearSdk fallback: ' + e2)
-          return false
-        }
-      }
-    }
-
-    /** First segment pa–pb crosses an existing same-category venue boundary (any edge). Skip only when both endpoints lie inside the same ring (segment does not cut the boundary). */
-    function findLandmarkCrossingFirstSegment (lmtype, pa, pb) {
-      var repo = W.model.venues
-      for (var t in repo.objects) {
-        var lm = repo.objects[t]
-        if (!lm || lm.attributes.categories[0] !== lmtype) continue
-        var g = venueGeometryOl(lm)
-        if (!g || typeof g.getVertices !== 'function' || typeof g.containsPoint !== 'function') continue
-        if (g.containsPoint(pa) && g.containsPoint(pb)) continue
-        var rv = g.getVertices()
-        if (!rv || rv.length < 2) continue
-        for (var j = 0; j < rv.length; j++) {
-          var jn = getNextIndex(j, rv.length, 1)
-          if (isIntersectingLines(rv[j], rv[jn], pa, pb))
-            return lm
-        }
-      }
-      return null
-    }
-
-    /** True if any helper segment cuts the boundary of another same-type venue (not `excludeLm`). Used to avoid fullGeometryReplace swallowing neighbours when Extend POI is off. */
-    function streetCrossesOtherVenueOfType (lmtype, streetVertices, excludeLm) {
-      if (!excludeLm || !streetVertices || streetVertices.length < 2) return false
-      var exId = excludeLm.attributes && excludeLm.attributes.id
-      var repo = W.model.venues
-      for (var t in repo.objects) {
-        var lm = repo.objects[t]
-        if (!lm || lm.attributes.categories[0] !== lmtype) continue
-        if (exId != null && lm.attributes.id === exId) continue
-        var g = venueGeometryOl(lm)
-        if (!g || typeof g.getVertices !== 'function' || typeof g.containsPoint !== 'function') continue
-        var rv = g.getVertices()
-        if (!rv || rv.length < 2) continue
-        for (var si = 0; si < streetVertices.length - 1; si++) {
-          var sa = streetVertices[si]
-          var sb = streetVertices[si + 1]
-          if (g.containsPoint(sa) && g.containsPoint(sb)) continue
-          for (var j = 0; j < rv.length; j++) {
-            var jn = getNextIndex(j, rv.length, 1)
-            if (isIntersectingLines(rv[j], rv[jn], sa, sb))
-              return true
-          }
-        }
-      }
-      return false
-    }
-
-    /** Splice donor polygon ring into main (same logic as classic donor merge). */
-    function mergeDonorRiverIntoMain (mainLm, donorLm, streetVertices) {
-      var mainOl = venueGeometryOl(mainLm).clone()
-      var donorOl = venueGeometryOl(donorLm).clone()
-      var components = mainOl.components[0].components
-      var componentsDonor = donorOl.components[0].components
-
-      var componentsRL = CalcRL(components)
-      var componentsDonorRL = CalcRL(componentsDonor)
-      console_log('mergeDonor: src=' + componentsRL + ', donor=' + componentsDonorRL)
-      var dist = 1000000000
-      var p1 = [0, 0],
-        p2 = [0, 0]
-      for (let i1 = 0; i1 < components.length; i1++) {
-        var d1 = Math.sqrt(Math.pow(Math.abs(components[i1].x - streetVertices[0].x), 2) + Math.pow(Math.abs(components[i1].y - streetVertices[0].y), 2))
-        if (d1 < dist) {
-          dist = d1
-          p1[0] = i1
-          if (componentsRL > 0)
-            p1[1] = i1 === 0 ? components.length - 1 : i1 - 1
-          else
-            p1[1] = i1 == components.length - 1 ? 0 : i1 + 1
-        }
-      }
-      dist = 1000000000
-      for (let i1 = 0; i1 < componentsDonor.length; i1++) {
-        let d1 = Math.sqrt(Math.pow(Math.abs(componentsDonor[i1].x - streetVertices[streetVertices.length - 1].x), 2) + Math.pow(Math.abs(componentsDonor[i1].y - streetVertices[streetVertices.length - 1].y), 2))
-        if (d1 < dist) {
-          dist = d1
-          p2[0] = i1
-          if (componentsDonorRL > 0)
-            p2[1] = i1 === 0 ? componentsDonor.length - 1 : i1 - 1
-          else
-            p2[1] = i1 == componentsDonor.length - 1 ? 0 : i1 + 1
-        }
-      }
-
-      var componentsNew = components.slice()
-      componentsNew.length = 0
-      for (let i1 = 0; i1 <= p1[0]; ++i1)
-        componentsNew.push(components[i1])
-
-      if (componentsRL < 0) {
-        if (componentsDonorRL < 0) {
-          for (let i1 = p2[0]; i1 < componentsDonor.length; ++i1)
-            componentsNew.push(componentsDonor[i1])
-          for (let i1 = 0; i1 < p2[0]; ++i1)
-            componentsNew.push(componentsDonor[i1])
-        } else {
-          for (let i1 = p2[0]; i1 >= 0; --i1)
-            componentsNew.push(componentsDonor[i1])
-          for (let i1 = componentsDonor.length - 1; i1 > p2[0]; --i1)
-            componentsNew.push(componentsDonor[i1])
-        }
-      } else {
-        if (componentsDonorRL < 0) {
-          for (let i1 = p2[0]; i1 >= 0; --i1)
-            componentsNew.push(componentsDonor[i1])
-          for (let i1 = componentsDonor.length - 1; i1 > p2[0]; --i1)
-            componentsNew.push(componentsDonor[i1])
-        } else {
-          for (let i1 = p2[0]; i1 < componentsDonor.length; ++i1)
-            componentsNew.push(componentsDonor[i1])
-          for (let i1 = 0; i1 < p2[0]; ++i1)
-            componentsNew.push(componentsDonor[i1])
-        }
-      }
-
-      for (let i1 = p1[0] + 1; i1 < components.length; ++i1)
-        componentsNew.push(components[i1])
-
-      var mergedRing = uniq(componentsNew)
-      mainOl.components[0].components = mergedRing
-      var VsM = getVenueSdk()
-      if (!VsM) {
-        console_log('Street to River+: donor merge requires SDK.DataModel.Venues (updateVenue + deleteVenue)')
-        return
-      }
-      try {
-        VsM.updateVenue({ venueId: String(mainLm.attributes.id), geometry: W.userscripts.toGeoJSONGeometry(mainOl) })
-        VsM.deleteVenue({ venueId: String(donorLm.attributes.id) })
-      } catch (eMrg) {
-        console_log('Street to River+: SDK merge failed: ' + eMrg)
-      }
-    }
-
-    // 2014-01-09: Base on selected helper street creates or expand an existing river/railway
-    function convertToLandmark (sel, lmtype, isUnlimitedSize) {
-      var i
-      var leftPa,
-        rightPa,
-        leftPb,
-        rightPb
-      var prevLeftEq,
-        prevRightEq
-      var street = getStreet(sel)
-
-      var widthSpec = getRiverWidthRangeFromStreetAndPanel(street)
-      var wStart = widthSpec.start
-      var wEnd = widthSpec.end
-
-      var selLineGeom = segmentGeometryOl(sel)
-
-      // create place with a minimum area 100m2
-      // for simple segments only (A-B)
-      if (selLineGeom && selLineGeom.components && selLineGeom.components.length === 2) {
-        var minArea = 100
-        var pt = []
-        pt[0] = selLineGeom.components[0].clone()
-        pt[1] = selLineGeom.components[1].clone()
-
-        var seg = new OpenLayers.Geometry.LineString(pt)
-        var segLength = seg.getGeodesicLength(W.map.getProjectionObject())
-        var narrow = Math.min(wStart, wEnd)
-
-        // if small area is expected
-        if (minArea / narrow > segLength) {
-          if (segLength <= Math.sqrt(minArea)) {
-            // create a minimum square
-            var line = Math.sqrt(minArea)
-            var segScale = line / segLength
-            var wSq = line / 1.18
-            wStart = wSq
-            wEnd = wSq
-            pt[1].resize(segScale, pt[0], 1)
-          } else {
-            // scale both ends so the narrow side meets min width along the segment
-            var needW = minArea / segLength
-            var f = needW / narrow
-            wStart *= f
-            wEnd *= f
-          }
-        }
-      }
-
-      var streetVertices = selLineGeom && typeof selLineGeom.getVertices === 'function'
-        ? selLineGeom.getVertices()
-        : (sel.geometry && typeof sel.geometry.getVertices === 'function' ? sel.geometry.getVertices() : [])
-      if (!streetVertices || streetVertices.length < 2) {
-        console_log('Street to River+: could not read helper segment geometry')
-        alert(getString(idNoUsavedStreet))
-        return false
-      }
-      var vertexWidths = vertexWidthsMeters(streetVertices, wStart, wEnd)
-      var polyPoints = null
-      var firstPolyPoint = null
-      var secondPolyPoint = null
-
-      console_log('Street vertices: ' + streetVertices.length)
-
-      // 2013-10-13: Is new street inside an existing river?
-      var bAddNew = !0
-      var riverLandmark = null
-      var repo = W.model.venues
-
-      var rrr,
-        donorLandmark = null
-      for (var t in repo.objects) {
-        riverLandmark = repo.objects[t]
-        if (riverLandmark.attributes.categories[0] === lmtype) {
-          console_log('riverLandmark.attributes.id=' + riverLandmark.attributes.id)
-          console_log('streetVertices.length=' + streetVertices.length)
-          console_log('streetVertices[0]=' + streetVertices[0])
-          console_log('streetVertices[streetVertices.length - 1]=' + streetVertices[streetVertices.length - 1])
-
-          var gVenScan = venueGeometryOl(riverLandmark)
-          if (gVenScan && 'function' === typeof gVenScan.containsPoint) {
-            if (gVenScan.containsPoint(streetVertices[0])) {
-              bAddNew = false // Street is inside an existing river
-              console_log('rrr=' + riverLandmark.attributes.id)
-              rrr = riverLandmark
-              //             break;
-            }
-            if (gVenScan.containsPoint(streetVertices[streetVertices.length - 1])) {
-              // Donor merge deletes the other POI; only when "Extend POI at crossing" is enabled (idAttachCrossing).
-              if (getLastAttachCrossing(false)) {
-                console_log('donorLandmark=' + riverLandmark.attributes.id)
-                donorLandmark = riverLandmark
-              }
-              //             break;
-            }
-
-          }
-        }
-      }
-      riverLandmark = rrr
-
-      var attachByFirstSegment = false
-      if (getLastAttachCrossing(false) && streetVertices.length >= 2) {
-        var crossLm = findLandmarkCrossingFirstSegment(lmtype, streetVertices[0], streetVertices[1])
-        if (crossLm) {
-          if (rrr && rrr.attributes.id !== crossLm.attributes.id)
-            console_log('Street to River+: attach at crossing skipped (helper starts inside another POI)')
-          else {
-            if (donorLandmark && donorLandmark.attributes.id === crossLm.attributes.id)
-              donorLandmark = null
-            attachByFirstSegment = true
-            rrr = crossLm
-            riverLandmark = rrr
-            bAddNew = false
-            console_log('Street to River+: first-segment attach → extend venue ' + riverLandmark.attributes.id)
-          }
-        }
-      }
-
-      if (donorLandmark && riverLandmark && donorLandmark.attributes.id === riverLandmark.attributes.id) {
-        console_log('Street to River+: donor same as main venue, clearing donor')
-        donorLandmark = null
-      }
-
-      // One segment: first vertex inside a same-type POI, last outside. With Extend POI off, do not bind to that venue (would only "append" outline); create a new place along the helper instead.
-      if (!getLastAttachCrossing(false) && streetVertices.length === 2 && rrr) {
-        var gPierce = venueGeometryOl(rrr)
-        if (gPierce && typeof gPierce.containsPoint === 'function' &&
-            gPierce.containsPoint(streetVertices[0]) &&
-            !gPierce.containsPoint(streetVertices[streetVertices.length - 1])) {
-          console_log('Street to River+: exit segment from inside POI with Extend off → new POI instead of extending')
-          rrr = null
-          riverLandmark = null
-          bAddNew = true
-          donorLandmark = null
-        }
-      }
-
-      var crossesOtherVenue = !!(rrr && streetCrossesOtherVenueOfType(lmtype, streetVertices, rrr))
-      var allowFullStripReplace = !crossesOtherVenue || getLastAttachCrossing(false)
-      // One helper segment while extending (!bAddNew): full-strip replace would drop the whole existing outline and keep only the ribbon along that segment (looks like the POI vanished).
-      var singleSegmentExtend = !bAddNew && streetVertices.length === 2
-      var fullGeometryReplace = !bAddNew && !donorLandmark && !attachByFirstSegment && allowFullStripReplace && !singleSegmentExtend
-
-      // 2013-10-13: Classic "extend" used first-outside-vertex rules; fullGeometryReplace builds the whole helper and swaps geometry once.
-      var bIsOneVerticeStreet = false
-      var firstStreetVerticeOutside = 0
-      if (!bAddNew && fullGeometryReplace) {
-        if (streetVertices.length < 2) {
-          console_log('Street to River+: need at least two vertices to replace venue geometry')
-          return false
-        }
-      } else if (!bAddNew) {
-        console_log('Expanding an existing river')
-        while (firstStreetVerticeOutside < streetVertices.length) {
-          if (!venueGeometryOl(riverLandmark).containsPoint(streetVertices[firstStreetVerticeOutside]))
-            break
-          firstStreetVerticeOutside += 1
-        }
-        if (firstStreetVerticeOutside === streetVertices.length) {
-          alert(getString(idAllSegmentsInside))
-          return false
-        }
-        bIsOneVerticeStreet = firstStreetVerticeOutside === (streetVertices.length - 1)
-        if (bIsOneVerticeStreet) {
-          console_log('It\'s one vertice street')
-        }
-        if (firstStreetVerticeOutside > 1) {
-          alert(getString(idMultipleSegmentsInside))
-          return false
-        }
-        console_log('First street vertice outside river:' + firstStreetVerticeOutside)
-      }
-
-      // 2013-10-13: Add to polyPoints river polygon
-      console_log('River polygon: Create')
-      var first
-      var segStartForPoly
-      if (bAddNew || fullGeometryReplace) {
-        first = 0
-        segStartForPoly = 0
-      } else {
-        first = Math.max(0, firstStreetVerticeOutside - 1)
-        segStartForPoly = firstStreetVerticeOutside
-      }
-
-      var capWStart = 0
-      var capWEnd = 0
-
-      for (i = first; i < streetVertices.length - 1; i++) {
-        var pa = streetVertices[i]
-        var pb = streetVertices[i + 1]
-
-        // fix for incorrect scale calculation, as distanceTo() returns units, but displacement is in meters
-        // old:
-        //var scale = (pa.distanceTo(pb) + displacement) / pa.distanceTo(pb);
-        // new:
-        //TODO optimize this, convert displacement into map units for easier scale calculation
-        var points = [pa, pb]
-        var ls = new OpenLayers.Geometry.LineString(points)
-        var len = ls.getGeodesicLength(W.map.getProjectionObject())
-        var wPa = vertexWidths[i]
-        var wPb = vertexWidths[i + 1]
-        var scalePa = (len + wPa / 2) / len
-        var scalePb = (len + wPb / 2) / len
-
-        leftPa = pa.clone()
-        leftPa.resize(scalePa, pb, 1)
-        rightPa = leftPa.clone()
-        leftPa.rotate(90, pa)
-        rightPa.rotate(-90, pa)
-
-        leftPb = pb.clone()
-        leftPb.resize(scalePb, pa, 1)
-        rightPb = leftPb.clone()
-        leftPb.rotate(-90, pb)
-        rightPb.rotate(90, pb)
-
-        var leftEq = getEquation({
-          'x1': leftPa.x,
-          'y1': leftPa.y,
-          'x2': leftPb.x,
-          'y2': leftPb.y
-        })
-        var rightEq = getEquation({
-          'x1': rightPa.x,
-          'y1': rightPa.y,
-          'x2': rightPb.x,
-          'y2': rightPb.y
-        })
-        if (polyPoints === null) {
-          polyPoints = [leftPa, rightPa]
-        } else {
-          var li = intersectX(leftEq, prevLeftEq)
-          var ri = intersectX(rightEq, prevRightEq)
-          if (li && ri) {
-            // 2013-10-17: Is point outside river?
-            if (i >= segStartForPoly) {
-              polyPoints.unshift(li)
-              polyPoints.push(ri)
-
-              // 2013-10-17: Is first point outside river? -> Save it for later use
-              if (i == segStartForPoly) {
-                firstPolyPoint = li.clone()
-                secondPolyPoint = ri.clone()
-                polyPoints = [li, ri]
-              }
-            }
-          } else {
-            // 2013-10-17: Is point outside river?
-            if (i >= segStartForPoly) {
-              polyPoints.unshift(leftPb.clone())
-              polyPoints.push(rightPb.clone())
-
-              // 2013-10-17: Is first point outside river? -> Save it for later use
-              if (i == segStartForPoly) {
-                firstPolyPoint = leftPb.clone()
-                secondPolyPoint = rightPb.clone()
-                polyPoints = [leftPb, rightPb]
-              }
-            }
-          }
-        }
-
-        prevLeftEq = leftEq
-        prevRightEq = rightEq
-
-        if (i === first)
-          capWStart = leftPa.distanceTo(rightPa)
-        capWEnd = leftPb.distanceTo(rightPb)
-
-        // 2013-06-03: Is Waze limit reached?
-        if ((polyPoints.length > 50) && !isUnlimitedSize) {
-          break
-        }
-      }
-
-      if (!fullGeometryReplace && bIsOneVerticeStreet) {
-        firstPolyPoint = leftPb.clone()
-        secondPolyPoint = rightPb.clone()
-        polyPoints = [leftPb, rightPb]
-        console_log('One vertice river:' + polyPoints.length)
-      } else {
-        polyPoints.push(rightPb)
-        polyPoints.push(leftPb)
-      }
-      console_log('River polygon: done')
-
-      if (getLastEndCapRound(true) && polyPoints && polyPoints.length >= 4 && capWStart > 1e-6)
-        applyRiverEndCapChamfers45(polyPoints, streetVertices, first, vertexWidths, capWStart, capWEnd)
-      if (polyPoints && polyPoints.length >= 4)
-        ensureRiverRingSimple(polyPoints)
-
-      // 2014-01-09: Create or expand an existing river?
-      if (bAddNew) {
-        var polygon = new OpenLayers.Geometry.Polygon(new OpenLayers.Geometry.LinearRing(polyPoints))
-        var VsNew = getVenueSdk()
-        if (!VsNew) {
-          console_log('Street to River+: SDK.DataModel.Venues.addVenue is required to create a new place')
-          return false
-        }
-        var idNew
-        try {
-          idNew = VsNew.addVenue({ category: lmtype, geometry: W.userscripts.toGeoJSONGeometry(polygon) })
-        } catch (eAdd) {
-          console_log('Street to River+: addVenue failed: ' + eAdd)
-          return false
-        }
-        riverLandmark = null
-        for (var tNew in W.model.venues.objects) {
-          var candNew = W.model.venues.objects[tNew]
-          if (candNew && String(candNew.attributes.id) === String(idNew)) {
-            riverLandmark = candNew
-            break
-          }
-        }
-        if (!riverLandmark)
-          console_log('Street to River+: addVenue returned ' + idNew + ' but venue model not found in W.model.venues')
-        if (street && street.attributes.name)
-          VsNew.updateVenue({ venueId: String(idNew), name: stripRiverWidthPrefixFromStreetName(street.attributes.name) })
-        try {
-          if (riverLandmark)
-            W.selectionManager.setSelectedModels([riverLandmark])
-        } catch (err) {
-          console_log(err)
-        }
-
-        if (lmtype !== 'OTHER' && riverLandmark) {
-          console_log('bAddNew')
-          if (!applyRiverVenueAddressClearSdk(riverLandmark))
-            console_log('Street to River+: venue address clear (SDK) failed after add')
-        }
-
-      } else {
-        if (donorLandmark && getLastAttachCrossing(false)) {
-          mergeDonorRiverIntoMain(riverLandmark, donorLandmark, streetVertices)
-          return true
-        }
-        if (fullGeometryReplace) {
-          console_log('Street to River+: replace venue geometry in one step, id=' + riverLandmark.attributes.id)
-          var replacePolygon = new OpenLayers.Geometry.Polygon(new OpenLayers.Geometry.LinearRing(polyPoints))
-          var nameExtra = street && street.attributes.name
-            ? { name: stripRiverWidthPrefixFromStreetName(street.attributes.name) }
-            : null
-          if (!commitVenueGeometryOl(riverLandmark, replacePolygon, nameExtra))
-            console_log('Street to River+: full geometry replace failed (needs SDK.DataModel.Venues.updateVenue)')
-
-          try {
-            W.selectionManager.setSelectedModels([riverLandmark])
-          } catch (err) {
-            console_log(err)
-          }
-
-          if (lmtype !== 'OTHER' && riverLandmark) {
-            if (!applyRiverVenueAddressClearSdk(riverLandmark))
-              console_log('Street to River+: venue address clear (SDK) failed after replace')
-          }
-          return true
-        }
-
-        var gWorking = venueGeometryOl(riverLandmark)
-        if (!gWorking || typeof gWorking.clone !== 'function') {
-          console_log('Street to River+: extend path: no venue geometry')
-          return false
-        }
-        var workingPolygon = gWorking.clone()
-        var originalGeometry = workingPolygon.clone()
-        var riverVertices = workingPolygon.getVertices()
-        console_log('Total river vertices:' + riverVertices.length)
-
-        if (firstStreetVerticeOutside === 0)
-          firstStreetVerticeOutside = 1
-
-        var distance = 0
-        var minDistance = 100000
-        var indexNearestPolyPoint = 0
-        for (i = 0; i < polyPoints.length; i++) {
-          if (!polyPoints[i] || typeof polyPoints[i].distanceTo !== 'function') continue
-          distance = polyPoints[i].distanceTo(streetVertices[firstStreetVerticeOutside])
-          if (distance < minDistance) {
-            minDistance = distance
-            indexNearestPolyPoint = i
-          }
-        }
-        console_log('polyPoints.length: ' + polyPoints.length)
-        console_log('indexNearestPolyPoint: ' + indexNearestPolyPoint)
-
-        var indexNearestRiverVertice = 0
-        var nextIndex
-        minDistance = 100000
-        for (i = 0; i < riverVertices.length; i++) {
-          nextIndex = getNextIndex(i, riverVertices.length, +1)
-          if (isIntersectingLines(riverVertices[i], riverVertices[nextIndex], streetVertices[0], streetVertices[1])) {
-            if (!polyPoints[indexNearestPolyPoint] || typeof polyPoints[indexNearestPolyPoint].distanceTo !== 'function') break
-            distance = polyPoints[indexNearestPolyPoint].distanceTo(riverVertices[i])
-            if (distance < minDistance) {
-              minDistance = distance
-              indexNearestRiverVertice = i
-            }
-          }
-        }
-        console_log('indexNearestRiverVertice: ' + indexNearestRiverVertice)
-        var nextRiverVertice = getNextIndex(indexNearestRiverVertice, riverVertices.length, 1)
-
-        console_log('nextRiverVertice: ' + nextRiverVertice)
-
-        console_log('firstPolyPoint:' + firstPolyPoint)
-        console_log('secondPolyPoint:' + secondPolyPoint)
-
-        if (!firstPolyPoint || !secondPolyPoint || firstPolyPoint.x == null || secondPolyPoint.x == null) {
-          var iOut = Math.max(0, Math.min(firstStreetVerticeOutside, streetVertices.length - 1))
-          var iOut1 = Math.max(0, Math.min(firstStreetVerticeOutside + 1, streetVertices.length - 1))
-          firstPolyPoint = streetVertices[iOut]
-          secondPolyPoint = streetVertices[iOut1]
-        }
-
-        var inc = 1
-        var incIndex = 0
-        if (isIntersectingLines(riverVertices[indexNearestRiverVertice], firstPolyPoint, riverVertices[nextRiverVertice], secondPolyPoint)) {
-          console_log('Lines intersect: clockwise polygon')
-          inc = +1
-          incIndex = 1
-        } else {
-          inc = +1
-          console_log('Lines doesn\'t intersect: counter-clockwise polygon')
-        }
-
-        var indexNextVertice = 1
-        var index = Math.floor(polyPoints.length / 2) - 1
-        if (bIsOneVerticeStreet)
-          index += 1
-        if (index < 0) index = 0
-        if (polyPoints.length > 0 && index >= polyPoints.length) index = polyPoints.length - 1
-
-        for (i = 0; i < polyPoints.length; i++) {
-          var pv = polyPoints[index]
-          if (!pv || typeof pv.x !== 'number' || typeof pv.y !== 'number') {
-            index = getNextIndex(index, polyPoints.length, inc)
-            continue
-          }
-          if (!originalGeometry.containsPoint(pv)) {
-
-            workingPolygon.components[0].addComponent(pv, indexNearestRiverVertice + indexNextVertice)
-
-            console_log('Added: ' + index)
-            indexNextVertice += incIndex
-          }
-          index = getNextIndex(index, polyPoints.length, inc)
-        }
-
-        if (!commitVenueGeometryOl(riverLandmark, workingPolygon, null))
-          console_log('Street to River+: extend venue geometry failed (needs SDK.DataModel.Venues.updateVenue)')
-
-        if (lmtype !== 'OTHER' && riverLandmark) {
-          if (!applyRiverVenueAddressClearSdk(riverLandmark))
-            console_log('Street to River+: venue address clear (SDK) failed after extend')
-        }
-
-      }
-      return true
-    }
-
-    // 2013-06-02: Returns TRUE if line1 intersects lines2
-    function isIntersectingLines (pointLine1From, pointLine1To, pointLine2From, pointLine2To) {
-      var segment1
-      var segment2
-
-      // 2013-06-02: OpenLayers.Geometry.segmentsIntersect requires that start and end are ordered so that x1 < x2.
-      if (pointLine1From.x <= pointLine1To.x)
-        segment1 = {
-          'x1': pointLine1From.x,
-          'y1': pointLine1From.y,
-          'x2': pointLine1To.x,
-          'y2': pointLine1To.y
-        }
-      else
-        segment1 = {
-          'x1': pointLine1To.x,
-          'y1': pointLine1To.y,
-          'x2': pointLine1From.x,
-          'y2': pointLine1From.y
-        }
-
-      if (pointLine2From.x <= pointLine2To.x)
-        segment2 = {
-          'x1': pointLine2From.x,
-          'y1': pointLine2From.y,
-          'x2': pointLine2To.x,
-          'y2': pointLine2To.y
-        }
-      else
-        segment2 = {
-          'x1': pointLine2To.x,
-          'y1': pointLine2To.y,
-          'x2': pointLine2From.x,
-          'y2': pointLine2From.y
-        }
-
-      return OpenLayers.Geometry.segmentsIntersect(segment1, segment2, !1)
-    }
-
-    // 2013-06-02: Returns TRUE if polygon's direction is clockwise. FALSE -> counter-clockwise
-    // Based on: http://stackoverflow.com/questions/1165647/how-to-determine-if-a-list-of-polygon-points-are-in-clockwise-order
-    /*
-    function isClockwise(vertices,index,count){
-    var total=0;
-    var nextIndex;
-
-    if(count > vertices.length)
-    count = vertices.length;
-
-
-    for(var i=0; i < vertices.length-1; i++){
-    nextIndex = getNextIndex(index,vertices.length,+1);
-    total += (vertices[nextIndex].x-vertices[index].x) * (vertices[nextIndex].y+vertices[index].y);
-    index = nextIndex;
-    }
-    return total>=0;
-    }
-     */
-
-    // 2013-06-01: Increment/decrement index by 1
-    function getNextIndex (index, length, inc) {
-      var next = index + inc
-      if (next == length)
-        next = 0
-      if (next < 0)
-        next = length - 1
-      return next
-    }
-
-    function getEquation (segment) {
-      if (segment.x2 == segment.x1)
-        return {
-          'x': segment.x1
-        }
-
-      var slope = (segment.y2 - segment.y1) / (segment.x2 - segment.x1)
-      var offset = segment.y1 - (slope * segment.x1)
-      return {
-        'slope': slope,
-        'offset': offset
-      }
-    }
-
-    //
-    // line A: y = ax + b
-    // line B: y = cx + b
-    //
-    // x = (d - b) / (a - c)
-    function intersectX (eqa, eqb) {
-      if ('number' == typeof eqa.slope && 'number' == typeof eqb.slope) {
-        if (eqa.slope == eqb.slope)
+    async function convertToLandmark (segment, name, category, unlimited) {
+      if (segment.geometry?.type !== 'LineString') throw new Error('The helper segment has no line geometry.')
+      const vertices = segment.geometry.coordinates.map(project).filter((p, i, all) =>
+        i === 0 || distanceXY(p, all[i - 1]) > 1e-7)
+      if (vertices.length < 2) throw new Error('The helper segment needs two distinct points.')
+      if (vertices.some((p, i) => i > 0 && Math.abs(p.x - vertices[i - 1].x) > Math.PI * earthRadius))
+        throw new Error('Helper segments crossing the antimeridian are not supported.')
+
+      const first = vertices[0], last = vertices.at(-1)
+      const venues = (await Venues.getAll())
+        .filter(venue => venue.categories[0] === category && venue.geometry?.type === 'Polygon')
+        .map(venue => ({ id: venue.id, rings: venue.geometry.coordinates.map(ring => openRing(ring.map(project))) }))
+        .filter(venue => venue.rings[0]?.length >= 3)
+      const attach = getLastAttachCrossing(false)
+      let main = venues.findLast(venue => contains(venue, first))
+      let donor = attach ? venues.findLast(venue => contains(venue, last)) : null
+      const crossing = attach && venues.find(venue => crossesBoundary(venue, first, vertices[1]))
+      const attachAtCrossing = crossing && (!main || main.id === crossing.id)
+      if (attachAtCrossing) main = crossing
+      if (donor?.id === main?.id) donor = null
+      if (!attach && main && vertices.length === 2 && !contains(main, last)) main = null
+      const crossesOther = !attach && main && venues.some(venue => venue.id !== main.id &&
+        vertices.slice(1).some((b, i) => crossesBoundary(venue, vertices[i], b)))
+      const replace = main && !donor && !attachAtCrossing && !crossesOther && vertices.length > 2
+      const extend = main && !replace
+      let outside = 0
+      if (extend) {
+        outside = vertices.findIndex(p => !contains(main, p))
+        if (outside === -1 || outside > 1) {
+          alert(getString(outside === -1 ? idAllSegmentsInside : idMultipleSegmentsInside))
           return null
-
-        var ix = (eqb.offset - eqa.offset) / (eqa.slope - eqb.slope)
-        var iy = eqa.slope * ix + eqa.offset
-        return new OpenLayers.Geometry.Point(ix, iy)
-      } else if ('number' == typeof eqa.x) {
-        return new OpenLayers.Geometry.Point(eqa.x, eqb.slope * eqa.x + eqb.offset)
-      } else if ('number' == typeof eqb.x) {
-        return new OpenLayers.Geometry.Point(eqb.x, eqa.slope * eqb.x + eqa.offset)
+        }
+        if (main.rings.length > 1 || donor?.rings.length > 1)
+          throw new Error('Extending or merging a POI with holes is not supported; no geometry was changed.')
       }
-      return null
-    }
+      if (main && donor) return { venueId: main.id, donorId: donor.id, geometry: polygon(donorRing(main, donor, first, last)) }
 
-    function getStreet (segment) {
-      if (!segment.attributes.primaryStreetID)
-        return null
-      var street = segment.model.streets.getObjectById(segment.attributes.primaryStreetID)
-      return street
+      let { start, end } = getRiverWidthRangeFromStreetAndPanel(name)
+      if (!extend && vertices.length === 2) {
+        const length = geodesicDistance(first, last)
+        if (Math.min(start, end) * length < 100) {
+          if (length < 10) {
+            const scale = 10 / length
+            vertices[1] = point(first.x + (last.x - first.x) * scale, first.y + (last.y - first.y) * scale)
+            start = end = 10
+          } else {
+            const scale = 100 / (length * Math.min(start, end))
+            start *= scale
+            end *= scale
+          }
+        }
+      }
+      const widths = vertexWidthsMeters(vertices, start, end)
+      if (extend && outside === 0 && !contains(main, vertices[1])) {
+        const hits = crossings(main.rings[0], first, vertices[1])
+        if (hits.length) {
+          const hit = hits[closestIndex(hits.map(({ hit }) => hit), vertices[1])].hit
+          const fraction = geodesicDistance(first, hit) / geodesicDistance(first, vertices[1])
+          widths[0] += fraction * (widths[1] - widths[0])
+          vertices[0] = hit
+        }
+      }
+      const points = ribbon(vertices, widths, Math.max(0, outside - 1), outside, unlimited)
+      if (points.length >= 4) ensureRiverRingSimple(points)
+      const clearAddress = category !== 'OTHER'
+      if (!extend) return {
+        venueId: main?.id, geometry: polygon(points), clearAddress, select: true,
+        name: name ? stripRiverWidthPrefixFromStreetName(name) : undefined
+      }
+
+      const outer = main.rings[0]
+      const exit = vertices[Math.max(1, outside)]
+      const hits = crossings(outer, first, vertices[1])
+      if (!hits.length) throw new Error('The helper segment does not cross the POI outline.')
+      const edge = hits[closestIndex(hits.map(({ hit }) => hit), exit)].index
+      const anchor = closestIndex(points, exit)
+      const ordered = points.map((_, i) => points[(anchor + i) % points.length])
+        .filter(p => !contains(main, p))
+      if (ordered.length < 2) throw new Error('There is not enough helper geometry outside the POI.')
+      const next = outer[(edge + 1) % outer.length]
+      if (isIntersectingLines(outer[edge], ordered[0], next, ordered.at(-1))) ordered.reverse()
+      return {
+        venueId: main.id,
+        geometry: polygon([...outer.slice(0, edge + 1), ...ordered, ...outer.slice(edge + 1)]),
+        clearAddress
+      }
     }
 
     // 2013-06-09: Save current river width (end of taper; panel)
@@ -1605,34 +951,10 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
       }
     }
 
-    // 2014-06-05: Returns WME interface language
-    function getLanguage () {
-      var wmeLanguage
-      var urlParts
-
-      urlParts = location.pathname.split('/')
-      wmeLanguage = urlParts[1].toLowerCase()
-      if (wmeLanguage === 'editor')
-        wmeLanguage = 'us'
-
-      return wmeLanguage
-
-    }
-
-    // 2014-06-05: Returns WME interface language
-    /*
-    function isBetaEditor(){
-    var wmeEditor = location.host.toLowerCase();
-
-    return wmeEditor==="editor-beta.waze.com";
-    }
-     */
-
     // 2014-06-05: Translate text to different languages
     function intLanguageStrings () {
-      switch (getLanguage()) {
+      switch (scriptLanguage) {
         case 'es': // 2014-06-05: Spanish
-        case 'es-419':
           langText = ['', 'Ancho (metros)', 'Cree una nueva calle, selecciónela y oprima este botón.', 'Calle a Río', 'Tamaño ilimitado',
             '¡No se encontró una calle sin guardar!', 'Todos los segmentos de la calle adentro del río. No se puede continuar.',
             'Múltiples segmentos de la calle dentro del río. No se puede continuar', 'Other', 'Forest', 'Delete segment', 'Canal', 'Ancho final (m)',
@@ -1655,7 +977,7 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
           break
         case 'uk': // 2018-05-03: Ukrainian
           langText = ['', 'Ширина (в метрах)', 'Створіть нову дорогу (не зберігайте і не знімайте виділення) та натисніть цю кнопку.', 'Ріка', 'Безлімітна довжина (небезпечно)',
-            'Не виділено жодної збереженої дороги!', 'Усі сегменти дороги знаходяться всередині ріки. Перетворення неможливе.',
+            'Не виділено жодної незбереженої дороги!', 'Усі сегменти дороги знаходяться всередині ріки. Перетворення неможливе.',
             'Занадто багато сегментів дороги знаходяться всередині ріки. Перетворення неможливе.', 'Контур', 'Ліс', 'Видалити сегмент', 'Канал', 'Ширина в кінці (м)',
             'Та сама ширина на всю довжину', 'Доповнювати POI при перетині 1-го сегмента (зберігати контур)',
             'Заокруглювати кінці смуги']
@@ -1708,20 +1030,6 @@ console.warn('Remove this line, when WME-Bootstrap will fix its syntax. now it c
       if (typeof console != 'undefined')
         console.log(msg)
     }
-
-    // 2014-06-05: Get interface language
-    scriptLanguage = getLanguage()
-    intLanguageStrings()
-
-    //W.selectionManager.events.register(
-    //  'selectionchanged',
-    //  null,
-    //  insertButtons
-    //)
-    $(document)
-      .on('segment.wme', (event, element, model) => {
-        insertButtons()
-      })
 
 /*
 referenced from https://greasyfork.org/en/scripts/26340-wme-place-interface-enhancements
@@ -1847,7 +1155,7 @@ referenced from https://greasyfork.org/en/scripts/26340-wme-place-interface-enha
           id: 'WME-Street-to-River_' + pt.id,
           description: 'Street to ' + pt.title,
           settingsKey: 'poi_' + pt.id,
-          callback: function () { doPOI(undefined, pt.poiType) },
+          callback: function () { return doPOI(pt.poiType) },
         }
       })
     }
@@ -1856,13 +1164,6 @@ referenced from https://greasyfork.org/en/scripts/26340-wme-place-interface-enha
     // PERSISTENCE: saveOptions / getOptions
     // ======================================================================
     var _SETTINGS_KEY = 'WME-Street-to-River-Plus_SDKShortcuts'
-
-    // === SDK SHORTCUT INITIALIZATION (after all var data declarations) ===
-    _sdkShortcutDefs = buildSDKShortcutDefs()
-    migrateLegacyShortcuts()
-    initializeSDKShortcuts()
-    window.addEventListener('beforeunload', checkSDKShortcutChanges)
-    setInterval(checkSDKShortcutChanges, 5000)
 
     function saveOptions (opts) {
       localStorage.setItem(_SETTINGS_KEY, JSON.stringify(opts))
@@ -1916,15 +1217,12 @@ referenced from https://greasyfork.org/en/scripts/26340-wme-place-interface-enha
     // ======================================================================
     // INITIALIZE SDK SHORTCUTS
     // ======================================================================
-    function initializeSDKShortcuts () {
-      var sdk = getWmeSdkScriptInstance()
-      if (!sdk || !sdk.Shortcuts || !_sdkShortcutDefs) return
-
+    async function initializeSDKShortcuts () {
       // Delete existing registrations for our shortcuts
       for (var i = 0; i < _sdkShortcutDefs.length; i++) {
         var def = _sdkShortcutDefs[i]
-        if (sdk.Shortcuts.isShortcutRegistered({ shortcutId: def.id })) {
-          sdk.Shortcuts.deleteShortcut({ shortcutId: def.id })
+        if (await sdk.Shortcuts.isShortcutRegistered({ shortcutId: def.id })) {
+          await sdk.Shortcuts.deleteShortcut({ shortcutId: def.id })
         }
       }
 
@@ -1938,7 +1236,7 @@ referenced from https://greasyfork.org/en/scripts/26340-wme-place-interface-enha
         opts.sdkShortcuts[sd.settingsKey] = _normalizeShortcut(saved)
 
         try {
-          sdk.Shortcuts.createShortcut({
+          await sdk.Shortcuts.createShortcut({
             shortcutId: sd.id,
             description: sd.description,
             callback: sd.callback,
@@ -1948,17 +1246,17 @@ referenced from https://greasyfork.org/en/scripts/26340-wme-place-interface-enha
           if (String(error).indexOf('already in use') !== -1) {
             opts.sdkShortcuts[sd.settingsKey] = { raw: null, combo: null }
             try {
-              sdk.Shortcuts.createShortcut({
+              await sdk.Shortcuts.createShortcut({
                 shortcutId: sd.id,
                 description: sd.description,
                 callback: sd.callback,
                 shortcutKeys: null,
               })
             } catch (error2) {
-              console_log('Unable to create shortcut: ' + sd.id + ' - ' + error2)
+              console.error('[Street to River+] Unable to create shortcut:', sd.id, error2)
             }
           } else {
-            console_log('Unable to create shortcut: ' + sd.id + ' - ' + error)
+            console.error('[Street to River+] Unable to create shortcut:', sd.id, error)
           }
         }
       }
@@ -1966,59 +1264,60 @@ referenced from https://greasyfork.org/en/scripts/26340-wme-place-interface-enha
       console_log('SDK shortcuts initialized (' + _sdkShortcutDefs.length + ' total)')
     }
 
-    // ======================================================================
-    // POLL SHORTCUT CHANGES (persist user edits every 5s + on beforeunload)
-    // ======================================================================
-    function checkSDKShortcutChanges () {
-      var sdk = getWmeSdkScriptInstance()
-      if (!sdk || !sdk.Shortcuts || !_sdkShortcutDefs) return
-
-      var shortcuts = sdk.Shortcuts.getAllShortcuts()
-      var triggerSave = false
-
-      for (var i = 0; i < shortcuts.length; i++) {
-        var shortcut = shortcuts[i]
-        var matchingDef = null
-        for (var j = 0; j < _sdkShortcutDefs.length; j++) {
-          if (_sdkShortcutDefs[j].id === shortcut.shortcutId) {
-            matchingDef = _sdkShortcutDefs[j]
-            break
-          }
+    let checkingShortcuts = false
+    async function checkSDKShortcutChanges () {
+      if (checkingShortcuts) return
+      checkingShortcuts = true
+      try {
+        const shortcuts = await sdk.Shortcuts.getAllShortcuts()
+        const opts = getOptions()
+        const saved = opts.sdkShortcuts ??= {}
+        let changed = false
+        for (const shortcut of shortcuts) {
+          const def = _sdkShortcutDefs.find(def => def.id === shortcut.shortcutId)
+          if (!def) continue
+          const normalized = _normalizeShortcut(shortcut.shortcutKeys)
+          if (saved[def.settingsKey]?.combo === normalized.combo) continue
+          saved[def.settingsKey] = normalized
+          changed = true
         }
-        if (!matchingDef) continue
-
-        var normalized = _normalizeShortcut(shortcut.shortcutKeys)
-        var opts = getOptions()
-        if (!opts.sdkShortcuts) opts.sdkShortcuts = {}
-        if (opts.sdkShortcuts[matchingDef.settingsKey] && opts.sdkShortcuts[matchingDef.settingsKey].combo !== normalized.combo) {
-          triggerSave = true
-          break
-        }
-      }
-
-      if (triggerSave) {
-        for (var k = 0; k < shortcuts.length; k++) {
-          var s = shortcuts[k]
-          var matchDef = null
-          for (var l = 0; l < _sdkShortcutDefs.length; l++) {
-            if (_sdkShortcutDefs[l].id === s.shortcutId) {
-              matchDef = _sdkShortcutDefs[l]
-              break
-            }
-          }
-          if (matchDef && matchDef.settingsKey) {
-            var opts2 = getOptions()
-            if (!opts2.sdkShortcuts) opts2.sdkShortcuts = {}
-            opts2.sdkShortcuts[matchDef.settingsKey] = _normalizeShortcut(s.shortcutKeys)
-            saveOptions(opts2)
-          }
-        }
-        console_log('SDK shortcut changes saved.')
+        if (changed) saveOptions(opts)
+      } catch (error) {
+        console.error('[Street to River+] Could not persist shortcut changes', error)
+      } finally {
+        checkingShortcuts = false
       }
     }
+
+    await mountPanel()
+    _sdkShortcutDefs = buildSDKShortcutDefs()
+    migrateLegacyShortcuts()
+    await initializeSDKShortcuts()
+    setInterval(checkSDKShortcutChanges, 5000)
+    window.addEventListener('blur', checkSDKShortcutChanges)
   }
 
-  streetToRiver_bootstrap()
+  async function bootstrap () {
+    if (document.readyState === 'loading')
+      await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }))
+    if (!window.SDK_INITIALIZED) throw new Error('WME SDK is not available.')
+    await window.SDK_INITIALIZED
+    const sdk = window.getWmeSdk({
+      scriptId: GM_info.script.uuid || '457548',
+      scriptName: GM_info.script.name || 'WME Street to River PLUS (mod)',
+      mode: 'async'
+    })
+    let unsubscribe
+    const ready = new Promise(resolve => {
+      unsubscribe = sdk.Events.on({ eventName: 'wme-ready', eventHandler: resolve })
+    })
+    try {
+      if (!await sdk.State.isReady()) await ready
+    } finally {
+      unsubscribe()
+    }
+    await streetToRiver_init(sdk)
+  }
 
-  /* ********************************************************** */
+  bootstrap().catch(error => console.error('[Street to River+] Initialization failed', error))
 })()
