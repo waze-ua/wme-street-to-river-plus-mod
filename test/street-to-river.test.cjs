@@ -15,7 +15,7 @@ const square = (id, x, y, d = .001) => ({
 
 async function setup ({
   geometry, name, venues = [], selection = [1], saved = [], preferences = {}, reject,
-  address = { street: null, houseNumber: null }, late = true
+  address = { street: null, houseNumber: null }, late = true, objectType = 'segment', editingAllowed = true
 }) {
   const edits = []
   const alerts = []
@@ -36,12 +36,28 @@ async function setup ({
     setItem (key, value) { this[key] = value },
     removeItem (key) { delete this[key] }
   }
-  const element = () => ({ style: {}, options: [], append () {}, addEventListener () {} })
+  const element = tag => ({
+    tag, children: [], options: [], attributes: {}, listeners: {},
+    append (...children) {
+      this.children.push(...children)
+      this.options.push(...children.filter(child => child.tag === 'option'))
+    },
+    setAttribute (name, value) { this.attributes[name] = value },
+    addEventListener (name, callback) { this.listeners[name] = callback }
+  })
+  const tabPane = element('tabPane')
+  const elements = tag => {
+    const visit = node => typeof node === 'object' ?
+      [...(node.tag === tag ? [node] : []), ...node.children.flatMap(visit)] : []
+    return visit(tabPane)
+  }
   const sdk = {
     DataModel: {
       isNew: async ({ objectId }) => !saved.includes(objectId),
       Segments: {
-        getById: async () => ({ geometry, primaryStreetId: name == null ? null : -1 }),
+        getById: async ({ segmentId }) => ({
+          geometry: typeof geometry === 'function' ? geometry(segmentId) : geometry, primaryStreetId: name == null ? null : -1
+        }),
         deleteSegment: mutate('deleteSegment')
       },
       Streets: { getById: async () => ({ name }) },
@@ -52,7 +68,8 @@ async function setup ({
       }
     },
     Editing: {
-      getSelection: async () => ({ objectType: 'segment', ids: selection }),
+      isEditingAllowed: async () => editingAllowed,
+      getSelection: async () => selection && { objectType, ids: selection },
       setSelection: mutate('select'), clearSelection: mutate('clearSelection')
     },
     Events: {
@@ -63,7 +80,7 @@ async function setup ({
     },
     Settings: { getLocale: async () => ({ localeCode: 'en-GB' }) },
     State: { isReady: async () => late },
-    Sidebar: { registerScriptTab: async () => ({ tabPane: element(), tabLabel: element() }) },
+    Sidebar: { registerScriptTab: async () => ({ tabPane, tabLabel: element('tabLabel') }) },
     Shortcuts: {
       isShortcutRegistered: async () => false,
       getAllShortcuts: async () => [...shortcuts.values()],
@@ -92,7 +109,8 @@ async function setup ({
   assert.deepEqual(errors, [])
   assert.equal(shortcuts.size, 4)
   return {
-    edits, alerts, storage, shortcuts, interval,
+    edits, alerts, storage, shortcuts, interval, sdk, handlers, elements,
+    status: () => elements('p').find(p => p.attributes.role === 'status').textContent,
     run: (category = 'river') => shortcuts.get(`WME-Street-to-River_${category}`).callback()
   }
 }
@@ -232,4 +250,74 @@ test('starts after readiness and persists changes to SDK shortcuts', async () =>
   await app.run()
   assert.match(app.alerts[0], /unsaved/)
   assert.deepEqual(app.edits, [])
+})
+
+test('disables every action when the selection or editing mode is unsupported', async () => {
+  for (const [options, message] of [
+    [{ selection: null }, /Select an unsaved/],
+    [{ objectType: 'venue' }, /not another map object/],
+    [{ saved: [1] }, /unsaved/],
+    [{ geometry: { type: 'Point', coordinates: [24, 49.8] } }, /supported line geometry/],
+    [{ geometry: line([24, 49.8], [24, 49.8]) }, /two distinct points/],
+    [{ editingAllowed: false }, /Editing is not available/]
+  ]) {
+    const app = await setup({ geometry: line([24, 49.8], [24.002, 49.8]), ...options })
+    assert.ok(app.elements('button').every(button => button.disabled))
+    assert.match(app.status(), message)
+    await app.run()
+    assert.match(app.alerts[0], message)
+    assert.deepEqual(app.edits, [])
+  }
+})
+
+test('preflights categories independently and updates eligibility after option changes', async () => {
+  const main = square('main', 24, 49.8)
+  main.geometry.coordinates.push(square('hole', 24.0001, 49.8001, .0002).geometry.coordinates[0])
+  const app = await setup({
+    venues: [main],
+    geometry: line([24.0005, 49.8005], [24.002, 49.8005])
+  })
+  const [river, canal, forest, other] = app.elements('button')
+  assert.deepEqual(app.elements('h3').map(el => el.textContent), ['Actions', 'Settings'])
+  assert.equal(app.elements('section')[1].children.filter(el => el.tag === 'fieldset').length, 2)
+  assert.ok([river, canal, forest, other].every(button => !button.disabled))
+  assert.deepEqual(app.edits, [])
+  const [, , , attach] = app.elements('input')
+  attach.checked = true
+  attach.listeners.change()
+  await setImmediate()
+  assert.equal(river.disabled, true)
+  assert.ok([canal, forest, other].every(button => !button.disabled))
+  assert.match(app.status(), /River: .*holes/)
+  assert.deepEqual(app.edits, [])
+  await app.run()
+  assert.deepEqual(app.edits, [])
+  await forest.listeners.click()
+  assert.equal(app.edits[0][1].category, 'FOREST_GROVE')
+})
+
+test('keeps stale results disabled and converts only eligible segments in a mixed selection', async () => {
+  const app = await setup({
+    selection: [1, 2, 3], saved: [2],
+    geometry: id => id === 3 ? line([24, 49.8], [24, 49.8]) : line([24, 49.8], [24.002, 49.8])
+  })
+  assert.match(app.status(), /1 \/ 3/)
+  assert.deepEqual(app.edits, [])
+  let finish
+  app.sdk.Editing.getSelection = () => new Promise(resolve => { finish = resolve })
+  const old = app.handlers.get('wme-selection-changed')()
+  await setImmediate()
+  app.sdk.Editing.getSelection = async () => null
+  await app.handlers.get('wme-after-undo')()
+  finish({ objectType: 'segment', ids: [1] })
+  await old
+  assert.ok(app.elements('button').every(button => button.disabled))
+  assert.match(app.status(), /Select an unsaved/)
+  app.sdk.Editing.getSelection = async () => ({ objectType: 'segment', ids: [1, 2, 3] })
+  await app.handlers.get('wme-selection-changed')()
+  const running = app.run()
+  assert.ok(app.elements('button').every(button => button.disabled))
+  assert.match(app.status(), /Converting/)
+  await running
+  assert.deepEqual(app.edits.filter(([method]) => method === 'deleteSegment').map(([, args]) => args.segmentId), [1])
 })

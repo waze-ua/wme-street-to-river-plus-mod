@@ -3,7 +3,7 @@
 // @description     Converts an unsaved WME street segment into a river/forest/canal/other area polygon landmark.
 // @namespace       https://greasyfork.org/users/160654-waze-ukraine
 // @grant           none
-// @version         2026.12.02.001
+// @version         2026.12.03.001
 // @match           https://beta.waze.com/*editor*
 // @match           https://www.waze.com/*editor*
 // @exclude         https://www.waze.com/*user/*editor/*
@@ -66,7 +66,12 @@
     var langText
     var _sdkShortcutDefs
     let converting = false
+    let refreshPanel = () => {}
     intLanguageStrings()
+    const actions = [
+      [idStreetToRiver, 'RIVER_STREAM'], [idStreetToCanal, 'CANAL'],
+      [idStreetToForest, 'FOREST_GROVE'], [idStreetToOther, 'OTHER']
+    ]
 
     function reportError (error) {
       console.error('[Street to River+]', error)
@@ -75,35 +80,64 @@
 
     const isNewSegment = segmentId => sdk.DataModel.isNew({ dataModelName: 'segments', objectId: segmentId })
 
+    class Ineligible extends Error {
+      constructor (reason) {
+        super(panelText(reason))
+      }
+    }
+
     async function selectedSegments () {
+      if (!await sdk.Editing.isEditingAllowed()) throw new Ineligible('editing')
       const selection = await sdk.Editing.getSelection()
-      if (selection?.objectType !== 'segment') return []
+      if (!selection?.ids.length) throw new Ineligible('select')
+      if (selection.objectType !== 'segment') throw new Ineligible('wrongType')
       return [...selection.ids].reverse()
+    }
+
+    function conversionOptions () {
+      return {
+        start: getLastRiverWidth(defaultWidth), end: getLastRiverWidthEnd(defaultWidth),
+        uniform: getLastRiverWidthUniform(true), unlimited: getLastIsUnlimitedSize(false),
+        attach: getLastAttachCrossing(false), round: getLastEndCapRound(true)
+      }
+    }
+
+    async function readHelper (segmentId) {
+      const segment = await Segments.getById({ segmentId })
+      if (!segment) throw new Ineligible('missing')
+      if (!await isNewSegment(segmentId)) throw new Ineligible('saved')
+      const vertices = helperVertices(segment)
+      const street = segment.primaryStreetId == null ? null : await Streets.getById({ streetId: segment.primaryStreetId })
+      if (!street && segment.primaryStreetId != null) throw new Ineligible('missingStreet')
+      return { vertices, name: street?.name }
     }
 
     async function doPOI (category) {
       if (converting) return
       converting = true
+      refreshPanel()
       let completed = 0
       let segmentId
       let venueChange
       let venueToSelect
       try {
         const ids = await selectedSegments()
-        const isUnlimitedSize = getLastIsUnlimitedSize(false)
+        const options = conversionOptions()
         const isDeleteSegment = getLastIsDeleteSegment(true)
-        let eligible = false
+        let blocked
         for (const id of ids) {
           segmentId = id
           venueChange = null
-          if (!await isNewSegment(id)) continue
-          eligible = true
-          const segment = await Segments.getById({ segmentId: id })
-          if (!segment) throw new Error('The helper segment is no longer available.')
-          const street = segment.primaryStreetId == null ? null : await Streets.getById({ streetId: segment.primaryStreetId })
-          if (!street && segment.primaryStreetId != null) throw new Error('The helper street name is no longer available.')
-          const edit = await convertToLandmark(segment, street?.name, category, isUnlimitedSize)
-          if (!edit) continue
+          let edit
+          try {
+            const helper = await readHelper(id)
+            edit = planConversion(helper, category, options, venuesFor(await Venues.getAll(), category))
+          } catch (error) {
+            if (!(error instanceof Ineligible)) throw error
+            blocked ??= error
+            continue
+          }
+          if (!await sdk.Editing.isEditingAllowed()) throw new Ineligible('editing')
           const venueId = edit.venueId ?? String(await Venues.addVenue({ category, geometry: edit.geometry }))
           if (!edit.venueId) venueChange = 'Created POI ' + venueId + '.'
           if (edit.venueId || edit.name !== undefined) {
@@ -121,11 +155,15 @@
           if (edit.select) venueToSelect = venueId
           completed++
         }
-        if (!eligible) alert(getString(idNoUsavedStreet))
+        if (!completed && blocked) alert(blocked.message)
         if (venueToSelect) {
           try {
             await sdk.Editing.setSelection({ selection: { objectType: 'venue', ids: [venueToSelect] } })
           } catch (error) {
+            if (error instanceof Ineligible && !completed && !venueChange) {
+              alert(error.message)
+              return
+            }
             console.warn('[Street to River+] WME could not select the converted POI', venueToSelect, error)
             await sdk.Editing.clearSelection()
             alert('Street to River+: Conversion completed, but WME could not select the POI. Select it on the map.')
@@ -137,6 +175,7 @@
         reportError(new Error([error.message, context].filter(Boolean).join(' '), { cause: error }))
       } finally {
         converting = false
+        refreshPanel()
       }
     }
 
@@ -162,20 +201,77 @@
       const { tabLabel, tabPane } = await sdk.Sidebar.registerScriptTab()
       tabLabel.textContent = 'Street to River+'
       const panel = document.createElement('div')
-      const heading = document.createElement('p')
+      panel.className = 'str2riv-panel'
+      const style = document.createElement('style')
+      style.textContent = `
+        .str2riv-panel { padding: 8px 12px; font-size: 14px; line-height: 20px; }
+        .str2riv-panel h2, .str2riv-panel h3 { margin: 0 0 4px; font: inherit; }
+        .str2riv-panel h2 { font-weight: 500; margin-bottom: 8px; }
+        .str2riv-panel h3 { font-weight: 500; }
+        .str2riv-panel p { margin: 0; }
+        .str2riv-panel section + section { margin-top: 8px; padding-top: 8px; border-top: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 16%, transparent); }
+        .str2riv-panel fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+        .str2riv-panel fieldset + fieldset { margin-top: 8px; }
+        .str2riv-panel legend { font: inherit; padding: 0; margin-bottom: 4px; }
+        .str2riv-panel label { display: flex; align-items: center; gap: 12px; margin: 0; min-height: 24px; font: inherit; }
+        .str2riv-panel label[hidden] { display: none; }
+        .str2riv-panel input[type="checkbox"] { appearance: none; display: grid; place-content: center; box-sizing: border-box; inline-size: 18px; block-size: 18px; margin: 0; flex: none; border: 2px solid #90959c; border-radius: 3px; cursor: pointer; }
+        .str2riv-panel input[type="checkbox"]:checked { background: #0075e3; border-color: #0075e3; }
+        .str2riv-panel input[type="checkbox"]:checked::before { content: ''; inline-size: 4px; block-size: 8px; border: solid white; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+        @media (forced-colors: active) {
+          .str2riv-panel input[type="checkbox"] { appearance: auto; display: inline-block; }
+          .str2riv-panel input[type="checkbox"]:checked::before { content: none; }
+        }
+        .str2riv-panel select { margin-inline-start: auto; font: inherit; color: inherit; min-height: 40px; background: color-mix(in srgb, currentColor 6%, transparent); padding: 0 12px; border: 0; border-radius: 6px; }
+        .str2riv-panel select option { color: CanvasText; background: Canvas; }
+        .str2riv-panel .str2riv-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .str2riv-panel button { flex: 1 1 42%; min-width: 0; overflow-wrap: anywhere; min-height: 36px; border: 1px solid transparent; border-radius: 20px; padding: 6px 12px; font: inherit; font-weight: 500; color: #05343d; background: #b7eef9; cursor: pointer; }
+        .str2riv-panel button:not(:disabled):hover { background: #90e2f2; }
+        .str2riv-panel button:disabled { color: inherit; background: transparent; border-color: currentColor; opacity: .65; cursor: default; }
+        .str2riv-panel :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+        .str2riv-panel .str2riv-status { margin-top: 4px; white-space: pre-line; font-size: 13px; }
+      `
+      const heading = document.createElement('h2')
       const link = document.createElement('a')
       link.href = 'https://github.com/waze-ua/wme-street-to-river-plus-mod'
       link.target = '_blank'
       link.rel = 'noopener noreferrer'
       link.textContent = 'Street to River+ (mod) v' + version
       heading.append(link)
-      panel.append(heading)
+      panel.append(style, heading)
 
-      function control (title, input) {
+      function group (parent, tag, headingTag, text) {
+        const container = document.createElement(tag)
+        const title = document.createElement(headingTag)
+        title.textContent = text
+        container.append(title)
+        parent.append(container)
+        return container
+      }
+
+      const actionSection = group(panel, 'section', 'h3', panelText('actions'))
+      const buttonRow = document.createElement('div')
+      buttonRow.className = 'str2riv-actions'
+      const status = document.createElement('p')
+      status.className = 'str2riv-status'
+      status.id = 'str2riv-status'
+      status.setAttribute('role', 'status')
+      const checking = document.createElement('p')
+      checking.className = 'str2riv-status'
+      checking.textContent = panelText('checking')
+      checking.setAttribute('aria-hidden', 'true')
+      checking.hidden = true
+      actionSection.append(buttonRow, status, checking)
+
+      const settings = group(panel, 'section', 'h3', panelText('settings'))
+      const widths = group(settings, 'fieldset', 'legend', panelText('width'))
+      const options = group(settings, 'fieldset', 'legend', panelText('options'))
+
+      function control (parent, title, input) {
         const label = document.createElement('label')
-        label.style.display = 'block'
-        label.append(title + ' ', input)
-        panel.append(label)
+        if (input.type === 'checkbox') label.append(input, title)
+        else label.append(title, input)
+        parent.append(label)
         return label
       }
 
@@ -188,16 +284,22 @@
           select.append(option)
         }
         select.value = value
-        select.addEventListener('change', () => onChange(select.value))
-        return { select, label: control(title, select) }
+        select.addEventListener('change', () => {
+          onChange(select.value)
+          refreshPanel()
+        })
+        return { select, label: control(widths, title, select) }
       }
 
-      function checkbox (title, checked, onChange) {
+      function checkbox (parent, title, checked, onChange, affectsGeometry = true) {
         const input = document.createElement('input')
         input.type = 'checkbox'
         input.checked = !!checked
-        input.addEventListener('change', () => onChange(input.checked))
-        control(title, input)
+        input.addEventListener('change', () => {
+          onChange(input.checked)
+          if (affectsGeometry) refreshPanel()
+        })
+        control(parent, title, input)
         return input
       }
 
@@ -217,51 +319,119 @@
         setLastRiverWidthEnd(value)
         end.select.value = value
       }
-      const uniform = checkbox(getString(idWidthUniform), getLastRiverWidthUniform(true), checked => {
+      const uniform = checkbox(widths, getString(idWidthUniform), getLastRiverWidthUniform(true), checked => {
         setLastRiverWidthUniform(checked)
-        end.label.style.display = checked ? 'none' : 'block'
+        end.label.hidden = checked
         if (checked) syncWidths()
       })
       if (uniform.checked) {
-        end.label.style.display = 'none'
+        end.label.hidden = true
         syncWidths()
       }
-      checkbox(getString(idUnlimitedSize), getLastIsUnlimitedSize(false), setLastIsUnlimitedSize)
-      checkbox(getString(idDeleteSegment), getLastIsDeleteSegment(true), setLastIsDeleteSegment)
-      checkbox(getString(idAttachCrossing), getLastAttachCrossing(false), setLastAttachCrossing)
-      checkbox(getString(idEndCapRound), getLastEndCapRound(true), setLastEndCapRound)
+      checkbox(options, getString(idUnlimitedSize), getLastIsUnlimitedSize(false), setLastIsUnlimitedSize)
+      checkbox(options, getString(idDeleteSegment), getLastIsDeleteSegment(true), setLastIsDeleteSegment, false)
+      checkbox(options, getString(idAttachCrossing), getLastAttachCrossing(false), setLastAttachCrossing)
+      checkbox(options, getString(idEndCapRound), getLastEndCapRound(true), setLastEndCapRound)
 
-      const buttons = [
-        [idStreetToOther, 'OTHER'], [idStreetToRiver, 'RIVER_STREAM'],
-        [idStreetToForest, 'FOREST_GROVE'], [idStreetToCanal, 'CANAL']
-      ].map(([label, category]) => {
+      const buttons = actions.map(([label, category]) => {
         const button = document.createElement('button')
         button.type = 'button'
         button.textContent = getString(label)
         button.title = getString(idTitle)
         button.disabled = true
+        button.setAttribute('aria-describedby', status.id)
         button.addEventListener('click', () => doPOI(category))
-        panel.append(button)
+        buttonRow.append(button)
         return button
       })
       tabPane.append(panel)
       let revision = 0
-      const refresh = async () => {
-        const current = ++revision
+      let queued = false
+      function showStatus (text) {
+        if (status.textContent !== text) status.textContent = text
+      }
+
+      refreshPanel = () => {
+        revision++
         for (const button of buttons) button.disabled = true
-        try {
-          for (const segmentId of await selectedSegments()) {
-            if (await isNewSegment(segmentId)) {
-              if (current === revision) for (const button of buttons) button.disabled = false
-              break
+        if (converting) {
+          checking.hidden = true
+          status.hidden = false
+          status.setAttribute('aria-busy', 'false')
+          return showStatus(panelText('working'))
+        }
+        checking.hidden = false
+        status.hidden = true
+        status.setAttribute('aria-busy', 'true')
+        if (queued) return
+        queued = true
+        return Promise.resolve().then(async () => {
+          queued = false
+          const current = revision
+          if (converting) return
+          const isCurrent = () => current === revision && !converting
+          try {
+            const ids = await selectedSegments()
+            if (!isCurrent()) return
+            const options = conversionOptions()
+            const helpers = []
+            let blocked
+            for (const id of ids) {
+              try {
+                helpers.push(await readHelper(id))
+              } catch (error) {
+                if (!(error instanceof Ineligible)) throw error
+                blocked ??= error
+              }
+              if (!isCurrent()) return
+            }
+            if (!helpers.length) throw blocked
+            const venues = await Venues.getAll()
+            if (!isCurrent()) return
+            const results = actions.map(([, category]) => {
+              let reason
+              let count = 0
+              try {
+                const candidates = venuesFor(venues, category)
+                for (const helper of helpers) {
+                  try {
+                    planConversion(helper, category, options, candidates)
+                    count++
+                  } catch (error) {
+                    if (!(error instanceof Ineligible)) throw error
+                    reason ??= error.message
+                  }
+                }
+              } catch (error) {
+                if (!(error instanceof Ineligible)) throw error
+                reason = error.message
+              }
+              return { count, text: count ? panelText('eligible', count, ids.length) : reason }
+            })
+            results.forEach(({ count }, i) => { buttons[i].disabled = !count })
+            showStatus(results.every(result => result.text === results[0].text) ? results[0].text :
+              results.map(({ text }, i) => `${buttons[i].textContent}: ${text}`).join('\n'))
+          } catch (error) {
+            if (!isCurrent()) return
+            if (error instanceof Ineligible) showStatus(error.message)
+            else {
+              console.error('[Street to River+] Eligibility check failed', error)
+              showStatus(panelText('failed'))
+            }
+          } finally {
+            if (isCurrent()) {
+              checking.hidden = true
+              status.hidden = false
+              status.setAttribute('aria-busy', 'false')
             }
           }
-        } catch (error) {
-          if (current === revision) console.error('[Street to River+] Could not read selected segments', error)
-        }
+        })
       }
-      sdk.Events.on({ eventName: 'wme-selection-changed', eventHandler: refresh })
-      await refresh()
+      for (const eventName of ['wme-selection-changed', 'wme-after-edit', 'wme-after-undo', 'wme-save-finished',
+        'wme-save-mode-changed', 'wme-map-data-loaded', 'wme-sidebar-tab-opened', 'wme-logged-out', 'wme-logged-in']) {
+        sdk.Events.on({ eventName, eventHandler: refreshPanel })
+      }
+      await refreshPanel()
     }
 
     function CalcRL (components) {
@@ -315,17 +485,17 @@
       return null
     }
 
-    function getRiverWidthRangeFromStreetAndPanel (name) {
+    function getRiverWidthRangeFromStreetAndPanel (name, options) {
       var range = parseWidthRangeMetersFromName(name)
       if (range) return range
       var one = parseSingleWidthMetersFromName(name)
       if (one != null) return { start: one, end: one }
-      var wStart = clampWidthMeters(getLastRiverWidth(defaultWidth), defaultWidth)
-      if (getLastRiverWidthUniform(true))
+      var wStart = clampWidthMeters(options.start, defaultWidth)
+      if (options.uniform)
         return { start: wStart, end: wStart }
       return {
         start: wStart,
-        end: clampWidthMeters(getLastRiverWidthEnd(defaultWidth), defaultWidth)
+        end: clampWidthMeters(options.end, defaultWidth)
       }
     }
 
@@ -450,7 +620,6 @@
     /** Remove bow-tie / fold from offset polygon (in place). */
     function ensureRiverRingSimple (polyPoints) {
       if (!polyPoints || polyPoints.length < 4) return
-      var repaired = false
       var maxIter = 48
       var iter = 0
       while (iter++ < maxIter && polyPoints.length > 4 && riverRingSelfIntersects(polyPoints)) {
@@ -463,12 +632,10 @@
         var I = segmentProperIntersectionXY(polyPoints[i], polyPoints[ia], polyPoints[j], polyPoints[ja], 1e-10)
         if (!I) I = intersectionOnSegmentsClampedXY(polyPoints[i], polyPoints[ia], polyPoints[j], polyPoints[ja])
         if (I && tryRiverRingSpliceRepairs(polyPoints, i, j, I)) {
-          repaired = true
           continue
         }
         var rem = (cr.i + 1) % polyPoints.length
         polyPoints.splice(rem, 1)
-        repaired = true
       }
       // If still self-intersecting (e.g. hit maxIter), keep removing one vertex per crossing until simple or minimal ring.
       var guard = 0
@@ -476,12 +643,7 @@
         var cr2 = findRiverRingCrossingEdgePair(polyPoints)
         if (!cr2) break
         polyPoints.splice((cr2.i + 1) % polyPoints.length, 1)
-        repaired = true
       }
-      if (riverRingSelfIntersects(polyPoints))
-        console_log('[Street to River+] Self-intersecting ring could not be fully repaired (vertices=' + polyPoints.length + ')')
-      else if (repaired)
-        console_log('[Street to River+] Ring self-intersection repaired')
     }
 
     function segmentUnitXY (fromPt, toPt) {
@@ -582,9 +744,10 @@
     const point = (x, y) => ({ x, y })
     const distanceXY = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
 
-    function project ([lon, lat]) {
+    function project (coordinates) {
+      const [lon, lat] = Array.isArray(coordinates) ? coordinates : []
       if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 85.05112878)
-        throw new Error('Geometry is outside the supported coordinate range.')
+        throw new Ineligible('coordinateRange')
       return point(lon * radians * earthRadius, Math.asinh(Math.tan(lat * radians)) * earthRadius)
     }
 
@@ -613,10 +776,10 @@
         return sum + (a.x - origin.x) * (b.y - origin.y) - (b.x - origin.x) * (a.y - origin.y)
       }, 0)
       if (ring.length < 3 || !Number.isFinite(area) || Math.abs(area) < 1e-10 || riverRingSelfIntersects(ring))
-        throw new Error('The resulting polygon is degenerate or self-intersecting.')
+        throw new Ineligible('invalidPolygon')
       const coordinates = ring.map(unproject)
       if (coordinates.some(([lon, lat]) => Math.abs(lon) > 180 || Math.abs(lat) > 85.05112878))
-        throw new Error('The resulting polygon crosses the supported coordinate range.')
+        throw new Ineligible('coordinateRange')
       return { type: 'Polygon', coordinates: [[...coordinates, [...coordinates[0]]]] }
     }
 
@@ -699,8 +862,8 @@
       return point(a.x + t * rx, a.y + t * ry)
     }
 
-    function ribbon (vertices, widths, first, outside, unlimited) {
-      const last = unlimited ? vertices.length - 1 : Math.min(vertices.length - 1, first + 26)
+    function ribbon (vertices, widths, first, outside, options) {
+      const last = options.unlimited ? vertices.length - 1 : Math.min(vertices.length - 1, first + 26)
       const left = []
       const right = []
       let previous
@@ -730,25 +893,34 @@
       left.push(previous.left[1])
       right.push(previous.right[1])
       const points = [left[0], ...right, ...left.slice(1).reverse()]
-      if (getLastEndCapRound(true) && points.length >= 4)
+      if (options.round && points.length >= 4)
         applyRiverEndCapChamfers45(points, vertices.slice(0, last + 1), first, widths, capStart, capEnd)
       return points
     }
 
-    async function convertToLandmark (segment, name, category, unlimited) {
-      if (segment.geometry?.type !== 'LineString') throw new Error('The helper segment has no line geometry.')
+    function helperVertices (segment) {
+      if (segment.geometry?.type !== 'LineString' || !Array.isArray(segment.geometry.coordinates))
+        throw new Ineligible('notLine')
       const vertices = segment.geometry.coordinates.map(project).filter((p, i, all) =>
         i === 0 || distanceXY(p, all[i - 1]) > 1e-7)
-      if (vertices.length < 2) throw new Error('The helper segment needs two distinct points.')
+      if (vertices.length < 2) throw new Ineligible('collapsed')
       if (vertices.some((p, i) => i > 0 && Math.abs(p.x - vertices[i - 1].x) > Math.PI * earthRadius))
-        throw new Error('Helper segments crossing the antimeridian are not supported.')
+        throw new Ineligible('antimeridian')
+      return vertices
+    }
 
-      const first = vertices[0], last = vertices.at(-1)
-      const venues = (await Venues.getAll())
+    function venuesFor (venues, category) {
+      return venues
         .filter(venue => venue.categories[0] === category && venue.geometry?.type === 'Polygon')
         .map(venue => ({ id: venue.id, rings: venue.geometry.coordinates.map(ring => openRing(ring.map(project))) }))
         .filter(venue => venue.rings[0]?.length >= 3)
-      const attach = getLastAttachCrossing(false)
+    }
+
+    function planConversion (helper, category, options, venues) {
+      const { name } = helper
+      const vertices = [...helper.vertices]
+      const first = vertices[0], last = vertices.at(-1)
+      const attach = options.attach
       let main = venues.findLast(venue => contains(venue, first))
       let donor = attach ? venues.findLast(venue => contains(venue, last)) : null
       const crossing = attach && venues.find(venue => crossesBoundary(venue, first, vertices[1]))
@@ -763,16 +935,14 @@
       let outside = 0
       if (extend) {
         outside = vertices.findIndex(p => !contains(main, p))
-        if (outside === -1 || outside > 1) {
-          alert(getString(outside === -1 ? idAllSegmentsInside : idMultipleSegmentsInside))
-          return null
-        }
+        if (outside === -1 || outside > 1)
+          throw new Ineligible(outside === -1 ? 'inside' : 'multipleInside')
         if (main.rings.length > 1 || donor?.rings.length > 1)
-          throw new Error('Extending or merging a POI with holes is not supported; no geometry was changed.')
+          throw new Ineligible('holes')
       }
       if (main && donor) return { venueId: main.id, donorId: donor.id, geometry: polygon(donorRing(main, donor, first, last)) }
 
-      let { start, end } = getRiverWidthRangeFromStreetAndPanel(name)
+      let { start, end } = getRiverWidthRangeFromStreetAndPanel(name, options)
       if (!extend && vertices.length === 2) {
         const length = geodesicDistance(first, last)
         if (Math.min(start, end) * length < 100) {
@@ -797,7 +967,7 @@
           vertices[0] = hit
         }
       }
-      const points = ribbon(vertices, widths, Math.max(0, outside - 1), outside, unlimited)
+      const points = ribbon(vertices, widths, Math.max(0, outside - 1), outside, options)
       if (points.length >= 4) ensureRiverRingSimple(points)
       const clearAddress = category !== 'OTHER'
       if (!extend) return {
@@ -808,12 +978,12 @@
       const outer = main.rings[0]
       const exit = vertices[Math.max(1, outside)]
       const hits = crossings(outer, first, vertices[1])
-      if (!hits.length) throw new Error('The helper segment does not cross the POI outline.')
+      if (!hits.length) throw new Ineligible('noCrossing')
       const edge = hits[closestIndex(hits.map(({ hit }) => hit), exit)].index
       const anchor = closestIndex(points, exit)
       const ordered = points.map((_, i) => points[(anchor + i) % points.length])
         .filter(p => !contains(main, p))
-      if (ordered.length < 2) throw new Error('There is not enough helper geometry outside the POI.')
+      if (ordered.length < 2) throw new Ineligible('notEnoughOutside')
       const next = outer[(edge + 1) % outer.length]
       if (isIntersectingLines(outer[edge], ordered[0], next, ordered.at(-1))) ordered.reverse()
       return {
@@ -1022,6 +1192,55 @@
     // 2014-06-05: Returns the translated  string to current language, if the language is not recognized assumes English
     function getString (stringID) {
       return langText[stringID]
+    }
+
+    function panelText (key, count, total) {
+      if (key === 'saved') return getString(idNoUsavedStreet)
+      const english = {
+        settings: 'Settings', width: 'Width', options: 'Conversion options', actions: 'Actions',
+        select: 'Select an unsaved helper segment.',
+        wrongType: 'Select a road segment, not another map object.',
+        editing: 'Editing is not available in the current WME mode.',
+        missing: 'The helper segment is no longer available.',
+        missingStreet: 'The helper street name is no longer available.',
+        notLine: 'The helper segment has no supported line geometry.',
+        collapsed: 'The helper segment needs two distinct points.',
+        coordinateRange: 'Geometry is outside the supported coordinate range.',
+        antimeridian: 'Helper segments crossing the antimeridian are not supported.',
+        inside: 'The helper is entirely inside the existing area.',
+        multipleInside: 'Too many helper vertices are inside the existing area.',
+        holes: 'Extending or merging an area with holes is not supported.',
+        invalidPolygon: 'The resulting polygon is degenerate or self-intersecting.',
+        noCrossing: 'The helper does not cross the area outline.',
+        notEnoughOutside: 'There is not enough helper geometry outside the area.',
+        failed: 'Could not check the selection. Try again after WME finishes loading.',
+        checking: 'Checking selection…',
+        working: 'Converting segments…',
+        eligible: `Eligible segments: ${count} / ${total}.`
+      }
+      const ukrainian = {
+        settings: 'Налаштування', width: 'Ширина', options: 'Параметри конвертації', actions: 'Дії',
+        select: 'Виберіть незбережений допоміжний сегмент.',
+        wrongType: 'Виберіть сегмент дороги, а не інший об’єкт карти.',
+        editing: 'Редагування недоступне в поточному режимі WME.',
+        missing: 'Допоміжний сегмент більше недоступний.',
+        missingStreet: 'Назва допоміжної дороги більше недоступна.',
+        notLine: 'Допоміжний сегмент не має підтримуваної лінійної геометрії.',
+        collapsed: 'Допоміжний сегмент має містити дві різні точки.',
+        coordinateRange: 'Геометрія виходить за підтримуваний діапазон координат.',
+        antimeridian: 'Сегменти, що перетинають антимеридіан, не підтримуються.',
+        inside: 'Допоміжний сегмент повністю всередині наявної області.',
+        multipleInside: 'Забагато точок допоміжного сегмента всередині наявної області.',
+        holes: 'Розширення або об’єднання області з отворами не підтримується.',
+        invalidPolygon: 'Отриманий полігон вироджений або має самоперетин.',
+        noCrossing: 'Допоміжний сегмент не перетинає контур області.',
+        notEnoughOutside: 'Замало допоміжної геометрії за межами області.',
+        failed: 'Не вдалося перевірити вибір. Спробуйте після завантаження WME.',
+        checking: 'Перевірка вибору…',
+        working: 'Конвертація сегментів…',
+        eligible: `Придатні сегменти: ${count} / ${total}.`
+      }
+      return (scriptLanguage === 'uk' ? ukrainian : english)[key]
     }
 
     function console_log (msg) {
