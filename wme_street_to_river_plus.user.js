@@ -3,7 +3,7 @@
 // @description     Converts an unsaved WME street segment into a river/forest/canal/other area polygon landmark.
 // @namespace       https://greasyfork.org/users/160654-waze-ukraine
 // @grant           none
-// @version         2026.12.04.001
+// @version         2026.12.04.002
 // @match           https://beta.waze.com/*editor*
 // @match           https://www.waze.com/*editor*
 // @exclude         https://www.waze.com/*user/*editor/*
@@ -23,7 +23,7 @@
 //    If the name has no width prefix, use the panel: either one width for the whole river (checkbox) or start and end selects.
 //    Optional "Attach at crossing": first segment crosses same-category POI — extend that POI (keeps existing outline). If end lies in the same POI, it is not treated as a separate donor (avoids merge-delete).
 // 4) Select the helper street
-// 5) Set the width and choose an area type in the selected segment's properties.
+// 5) Below Elevation in the selected segment's properties, set the width and choose an area type.
 // 6) Review the unsaved edits before saving in WME.
 //
 // Updated by: Eduardo Carvajal
@@ -457,9 +457,10 @@
         })
       }
       function mountSegmentControls () {
-        const segmentEditor = document.getElementById('segment-edit-general')
-        if (segmentEditor && segmentPanel.parentElement !== segmentEditor) {
-          segmentEditor.prepend(segmentPanel)
+        const attributes = document.querySelector('#segment-edit-general > form.attributes-form')
+        // Elevation is the last field in the form. Keep the script controls outside it.
+        if (attributes && attributes.nextElementSibling !== segmentPanel) {
+          attributes.after(segmentPanel)
           return refreshPanel()
         }
       }

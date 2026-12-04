@@ -40,10 +40,15 @@ async function setup ({
   const element = tag => ({
     tag, children: [], options: [], attributes: {}, listeners: {},
     get isConnected () { return this === body || !!this.parentElement?.isConnected },
-    prepend (child) {
+    get nextElementSibling () {
+      const siblings = this.parentElement?.children
+      return siblings?.[siblings.indexOf(this) + 1]
+    },
+    after (child) {
       child.remove()
-      child.parentElement = this
-      this.children.unshift(child)
+      const siblings = this.parentElement.children
+      child.parentElement = this.parentElement
+      siblings.splice(siblings.indexOf(this) + 1, 0, child)
     },
     remove () {
       if (!this.parentElement) return
@@ -69,7 +74,12 @@ async function setup ({
   function showEditor (open) {
     editor?.remove()
     editor = open ? element('editor') : null
-    if (editor) body.append(editor)
+    if (editor) {
+      const form = element('form')
+      form.append(element('elevation'))
+      editor.append(element('address'), form, element('street-tools'))
+      body.append(editor)
+    }
     onMutation?.([{ addedNodes: editor ? [editor] : [], removedNodes: [] }])
     return editor
   }
@@ -119,7 +129,8 @@ async function setup ({
   runInNewContext(source, {
     document: {
       readyState: 'complete', createElement: element, head: element('head'), body,
-      getElementById: id => id === 'segment-edit-general' ? editor : null
+      querySelector: selector => selector === '#segment-edit-general > form.attributes-form' ?
+        editor?.children.find(child => child.tag === 'form') : null
     },
     MutationObserver: class {
       constructor (callback) { onMutation = callback }
@@ -341,6 +352,7 @@ test('mounts width and actions only in the segment editor and reuses them after 
   app.handlers.get('wme-feature-editor-opened')()
   const firstEditor = app.showEditor(true)
   await setImmediate()
+  assert.deepEqual(firstEditor.children.map(el => el.tag), ['address', 'form', 'section', 'street-tools'])
   assert.deepEqual(app.elements('wz-label', firstEditor).map(el => el.textContent), ['Street to River+'])
   assert.equal(app.elements('legend', firstEditor).length, 0)
   const buttons = app.elements('button', firstEditor)
