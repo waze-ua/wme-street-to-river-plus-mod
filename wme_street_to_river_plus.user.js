@@ -3,7 +3,7 @@
 // @description     Converts an unsaved WME street segment into a river/forest/canal/other area polygon landmark.
 // @namespace       https://greasyfork.org/users/160654-waze-ukraine
 // @grant           none
-// @version         2026.12.03.001
+// @version         2026.12.04.001
 // @match           https://beta.waze.com/*editor*
 // @match           https://www.waze.com/*editor*
 // @exclude         https://www.waze.com/*user/*editor/*
@@ -23,7 +23,7 @@
 //    If the name has no width prefix, use the panel: either one width for the whole river (checkbox) or start and end selects.
 //    Optional "Attach at crossing": first segment crosses same-category POI — extend that POI (keeps existing outline). If end lies in the same POI, it is not treated as a separate donor (avoids merge-delete).
 // 4) Select the helper street
-// 5) Open Scripts > Street to River+ and choose an area type.
+// 5) Set the width and choose an area type in the selected segment's properties.
 // 6) Review the unsaved edits before saving in WME.
 //
 // Updated by: Eduardo Carvajal
@@ -200,56 +200,73 @@
     async function mountPanel () {
       const { tabLabel, tabPane } = await sdk.Sidebar.registerScriptTab()
       tabLabel.textContent = 'Street to River+'
-      const panel = document.createElement('div')
-      panel.className = 'str2riv-panel'
+      const settingsPanel = document.createElement('div')
+      settingsPanel.className = 'str2riv-panel str2riv-settings-panel'
+      const segmentPanel = document.createElement('section')
+      segmentPanel.className = 'str2riv-panel str2riv-segment-panel'
+      segmentPanel.setAttribute('aria-labelledby', 'str2riv-segment-heading')
       const style = document.createElement('style')
       style.textContent = `
-        .str2riv-panel { padding: 8px 12px; font-size: 14px; line-height: 20px; }
-        .str2riv-panel h2, .str2riv-panel h3 { margin: 0 0 4px; font: inherit; }
-        .str2riv-panel h2 { font-weight: 500; margin-bottom: 8px; }
-        .str2riv-panel h3 { font-weight: 500; }
+        .str2riv-panel { color: var(--content_default, #202124); font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: .2px; }
+        .str2riv-settings-panel { padding: 8px 12px; }
+        .str2riv-panel h2, .str2riv-panel h3, .str2riv-panel legend { color: inherit; font: inherit; letter-spacing: inherit; margin: 0; }
+        .str2riv-panel .str2riv-heading-label:not(:defined) { display: inline-block; margin-bottom: 8px; }
+        .str2riv-panel h2 a { color: inherit; text-decoration: none; }
+        .str2riv-panel h2 a:hover, .str2riv-panel h2 a:focus-visible { text-decoration: underline; }
         .str2riv-panel p { margin: 0; }
-        .str2riv-panel section + section { margin-top: 8px; padding-top: 8px; border-top: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 16%, transparent); }
         .str2riv-panel fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
-        .str2riv-panel fieldset + fieldset { margin-top: 8px; }
-        .str2riv-panel legend { font: inherit; padding: 0; margin-bottom: 4px; }
-        .str2riv-panel label { display: flex; align-items: center; gap: 12px; margin: 0; min-height: 24px; font: inherit; }
+        .str2riv-panel legend { padding: 0; }
+        .str2riv-panel label { margin: 0; font: inherit; letter-spacing: inherit; }
+        .str2riv-panel .str2riv-checkbox { display: flex; align-items: center; gap: 12px; min-height: 24px; cursor: pointer; user-select: none; }
+        .str2riv-settings-panel .str2riv-checkbox-row + .str2riv-checkbox-row { margin-top: 7px; }
         .str2riv-panel label[hidden] { display: none; }
-        .str2riv-panel input[type="checkbox"] { appearance: none; display: grid; place-content: center; box-sizing: border-box; inline-size: 18px; block-size: 18px; margin: 0; flex: none; border: 2px solid #90959c; border-radius: 3px; cursor: pointer; }
-        .str2riv-panel input[type="checkbox"]:checked { background: #0075e3; border-color: #0075e3; }
-        .str2riv-panel input[type="checkbox"]:checked::before { content: ''; inline-size: 4px; block-size: 8px; border: solid white; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+        .str2riv-checkbox > input { appearance: none; display: grid; place-content: center; box-sizing: border-box; inline-size: 18px; block-size: 18px; margin: 0; flex: none; border: 2px solid var(--hairline_strong, #90959c); border-radius: 3px; cursor: inherit; }
+        .str2riv-checkbox > input:checked { background: var(--primary_variant, #0075e3); border-color: var(--primary_variant, #0075e3); }
+        .str2riv-checkbox > input:checked::before { content: ''; inline-size: 4px; block-size: 8px; border: solid var(--on_primary, #fff); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
         @media (forced-colors: active) {
-          .str2riv-panel input[type="checkbox"] { appearance: auto; display: inline-block; }
-          .str2riv-panel input[type="checkbox"]:checked::before { content: none; }
+          .str2riv-checkbox > input { appearance: auto; display: inline-block; }
+          .str2riv-checkbox > input:checked::before { content: none; }
         }
-        .str2riv-panel select { margin-inline-start: auto; font: inherit; color: inherit; min-height: 40px; background: color-mix(in srgb, currentColor 6%, transparent); padding: 0 12px; border: 0; border-radius: 6px; }
+        .str2riv-panel .str2riv-widths { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .str2riv-panel .str2riv-width { display: flex; flex: 1 1 120px; flex-direction: column; gap: 8px; min-inline-size: 0; }
+        .str2riv-panel .str2riv-widths .str2riv-checkbox { flex-basis: 100%; }
+        .str2riv-panel select { font: inherit; letter-spacing: inherit; color: inherit; min-height: 40px; background: var(--background_variant, #f2f4f7); padding: 0 12px; border: 0; border-radius: 6px; cursor: pointer; }
         .str2riv-panel select option { color: CanvasText; background: Canvas; }
-        .str2riv-panel .str2riv-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .str2riv-panel button { flex: 1 1 42%; min-width: 0; overflow-wrap: anywhere; min-height: 36px; border: 1px solid transparent; border-radius: 20px; padding: 6px 12px; font: inherit; font-weight: 500; color: #05343d; background: #b7eef9; cursor: pointer; }
-        .str2riv-panel button:not(:disabled):hover { background: #90e2f2; }
-        .str2riv-panel button:disabled { color: inherit; background: transparent; border-color: currentColor; opacity: .65; cursor: default; }
-        .str2riv-panel :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-        .str2riv-panel .str2riv-status { margin-top: 4px; white-space: pre-line; font-size: 13px; }
+        .str2riv-panel .str2riv-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+        .str2riv-panel button { box-sizing: border-box; max-inline-size: 100%; height: auto; min-height: 24px; overflow-wrap: anywhere; border: 1px solid var(--hairline, #d5d7db); border-radius: 24px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 500; letter-spacing: inherit; color: inherit; background: var(--background_default, #fff); cursor: pointer; }
+        .str2riv-panel button:not(:disabled):hover { background: var(--ink_on_primary_hovered, rgba(32, 33, 36, .04)); }
+        .str2riv-panel button:not(:disabled):active { background: var(--surface_alt, #e5f6ff); border-color: var(--primary, #09f); }
+        .str2riv-panel button:disabled { color: var(--disabled_text, #b7babf); cursor: not-allowed; }
+        .str2riv-panel :focus-visible { outline: 2px solid var(--primary_variant, #0075e3); outline-offset: 2px; }
+        .str2riv-panel .str2riv-status { margin-top: 4px; white-space: pre-line; color: var(--content_p3, #72767d); font-size: 12px; }
       `
-      const heading = document.createElement('h2')
       const link = document.createElement('a')
       link.href = 'https://github.com/waze-ua/wme-street-to-river-plus-mod'
       link.target = '_blank'
       link.rel = 'noopener noreferrer'
       link.textContent = 'Street to River+ (mod) v' + version
-      heading.append(link)
-      panel.append(style, heading)
+      document.head.append(style)
+      settingsPanel.append(panelHeading('h2', link))
+
+      function panelHeading (tag, content) {
+        const title = document.createElement(tag)
+        const label = document.createElement('wz-label')
+        label.className = 'str2riv-heading-label'
+        if (typeof content === 'string') label.textContent = content
+        else label.append(content)
+        title.append(label)
+        return title
+      }
 
       function group (parent, tag, headingTag, text) {
         const container = document.createElement(tag)
-        const title = document.createElement(headingTag)
-        title.textContent = text
-        container.append(title)
+        container.append(panelHeading(headingTag, text))
         parent.append(container)
         return container
       }
 
-      const actionSection = group(panel, 'section', 'h3', panelText('actions'))
+      const segmentHeading = panelHeading('h3', tabLabel.textContent)
+      segmentHeading.id = 'str2riv-segment-heading'
       const buttonRow = document.createElement('div')
       buttonRow.className = 'str2riv-actions'
       const status = document.createElement('p')
@@ -261,16 +278,21 @@
       checking.textContent = panelText('checking')
       checking.setAttribute('aria-hidden', 'true')
       checking.hidden = true
-      actionSection.append(buttonRow, status, checking)
-
-      const settings = group(panel, 'section', 'h3', panelText('settings'))
-      const widths = group(settings, 'fieldset', 'legend', panelText('width'))
+      const widths = document.createElement('div')
+      widths.className = 'str2riv-widths'
+      segmentPanel.append(segmentHeading, buttonRow, status, checking, widths)
+      const settings = group(settingsPanel, 'section', 'h3', panelText('settings'))
       const options = group(settings, 'fieldset', 'legend', panelText('options'))
 
       function control (parent, title, input) {
         const label = document.createElement('label')
-        if (input.type === 'checkbox') label.append(input, title)
-        else label.append(title, input)
+        if (input.type === 'checkbox') {
+          label.className = 'str2riv-checkbox str2riv-checkbox-row'
+          label.append(input, title)
+        } else {
+          label.className = 'str2riv-width'
+          label.append(title, input)
+        }
         parent.append(label)
         return label
       }
@@ -292,14 +314,21 @@
       }
 
       function checkbox (parent, title, checked, onChange, affectsGeometry = true) {
-        const input = document.createElement('input')
-        input.type = 'checkbox'
+        const useWmeCheckbox = parent === options && window.customElements?.get('wz-checkbox')
+        const input = document.createElement(useWmeCheckbox ? 'wz-checkbox' : 'input')
         input.checked = !!checked
         input.addEventListener('change', () => {
           onChange(input.checked)
           if (affectsGeometry) refreshPanel()
         })
-        control(parent, title, input)
+        if (useWmeCheckbox) {
+          input.className = 'str2riv-checkbox-row'
+          input.textContent = title
+          parent.append(input)
+        } else {
+          input.type = 'checkbox'
+          control(parent, title, input)
+        }
         return input
       }
 
@@ -344,7 +373,7 @@
         buttonRow.append(button)
         return button
       })
-      tabPane.append(panel)
+      tabPane.append(settingsPanel)
       let revision = 0
       let queued = false
       function showStatus (text) {
@@ -427,11 +456,28 @@
           }
         })
       }
+      function mountSegmentControls () {
+        const segmentEditor = document.getElementById('segment-edit-general')
+        if (segmentEditor && segmentPanel.parentElement !== segmentEditor) {
+          segmentEditor.prepend(segmentPanel)
+          return refreshPanel()
+        }
+      }
+
+      // The SDK announces editor changes, but WME can render or replace the DOM afterward.
+      const observer = new MutationObserver(records => {
+        if (segmentPanel.isConnected) return
+        if (records.some(record => record.addedNodes.length || Array.from(record.removedNodes).includes(segmentPanel)))
+          mountSegmentControls()
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+      sdk.Events.on({ eventName: 'wme-feature-editor-opened', eventHandler: mountSegmentControls })
+
       for (const eventName of ['wme-selection-changed', 'wme-after-edit', 'wme-after-undo', 'wme-save-finished',
         'wme-save-mode-changed', 'wme-map-data-loaded', 'wme-sidebar-tab-opened', 'wme-logged-out', 'wme-logged-in']) {
         sdk.Events.on({ eventName, eventHandler: refreshPanel })
       }
-      await refreshPanel()
+      await (mountSegmentControls() ?? refreshPanel())
     }
 
     function CalcRL (components) {
@@ -1197,7 +1243,7 @@
     function panelText (key, count, total) {
       if (key === 'saved') return getString(idNoUsavedStreet)
       const english = {
-        settings: 'Settings', width: 'Width', options: 'Conversion options', actions: 'Actions',
+        settings: 'Settings', options: 'Conversion options',
         select: 'Select an unsaved helper segment.',
         wrongType: 'Select a road segment, not another map object.',
         editing: 'Editing is not available in the current WME mode.',
@@ -1219,7 +1265,7 @@
         eligible: `Eligible segments: ${count} / ${total}.`
       }
       const ukrainian = {
-        settings: 'Налаштування', width: 'Ширина', options: 'Параметри конвертації', actions: 'Дії',
+        settings: 'Налаштування', options: 'Параметри конвертації',
         select: 'Виберіть незбережений допоміжний сегмент.',
         wrongType: 'Виберіть сегмент дороги, а не інший об’єкт карти.',
         editing: 'Редагування недоступне в поточному режимі WME.',

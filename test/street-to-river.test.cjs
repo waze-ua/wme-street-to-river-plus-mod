@@ -15,7 +15,8 @@ const square = (id, x, y, d = .001) => ({
 
 async function setup ({
   geometry, name, venues = [], selection = [1], saved = [], preferences = {}, reject,
-  address = { street: null, houseNumber: null }, late = true, objectType = 'segment', editingAllowed = true
+  address = { street: null, houseNumber: null }, late = true, objectType = 'segment', editingAllowed = true,
+  editorOpen = true, wmeCheckbox = false
 }) {
   const edits = []
   const alerts = []
@@ -38,18 +39,45 @@ async function setup ({
   }
   const element = tag => ({
     tag, children: [], options: [], attributes: {}, listeners: {},
+    get isConnected () { return this === body || !!this.parentElement?.isConnected },
+    prepend (child) {
+      child.remove()
+      child.parentElement = this
+      this.children.unshift(child)
+    },
+    remove () {
+      if (!this.parentElement) return
+      this.parentElement.children = this.parentElement.children.filter(child => child !== this)
+      this.parentElement = null
+    },
     append (...children) {
+      for (const child of children.filter(child => typeof child === 'object')) {
+        child.remove()
+        child.parentElement = this
+      }
       this.children.push(...children)
       this.options.push(...children.filter(child => child.tag === 'option'))
     },
     setAttribute (name, value) { this.attributes[name] = value },
     addEventListener (name, callback) { this.listeners[name] = callback }
   })
+  const body = element('body')
   const tabPane = element('tabPane')
-  const elements = tag => {
+  body.append(tabPane)
+  let editor
+  let onMutation
+  function showEditor (open) {
+    editor?.remove()
+    editor = open ? element('editor') : null
+    if (editor) body.append(editor)
+    onMutation?.([{ addedNodes: editor ? [editor] : [], removedNodes: [] }])
+    return editor
+  }
+  showEditor(editorOpen)
+  const elements = (tag, root = body) => {
     const visit = node => typeof node === 'object' ?
       [...(node.tag === tag ? [node] : []), ...node.children.flatMap(visit)] : []
-    return visit(tabPane)
+    return visit(root)
   }
   const sdk = {
     DataModel: {
@@ -89,9 +117,17 @@ async function setup ({
   }
   const errors = []
   runInNewContext(source, {
-    document: { readyState: 'complete', createElement: element },
+    document: {
+      readyState: 'complete', createElement: element, head: element('head'), body,
+      getElementById: id => id === 'segment-edit-general' ? editor : null
+    },
+    MutationObserver: class {
+      constructor (callback) { onMutation = callback }
+      observe () {}
+    },
     window: {
       SDK_INITIALIZED: Promise.resolve(), addEventListener () {},
+      customElements: { get: tag => wmeCheckbox && tag === 'wz-checkbox' ? class {} : undefined },
       getWmeSdk ({ mode }) { assert.equal(mode, 'async'); return sdk }
     },
     GM_info: { script: { version: 'test' } },
@@ -109,7 +145,7 @@ async function setup ({
   assert.deepEqual(errors, [])
   assert.equal(shortcuts.size, 4)
   return {
-    edits, alerts, storage, shortcuts, interval, sdk, handlers, elements,
+    edits, alerts, storage, shortcuts, interval, sdk, handlers, elements, tabPane, showEditor,
     status: () => elements('p').find(p => p.attributes.role === 'status').textContent,
     run: (category = 'river') => shortcuts.get(`WME-Street-to-River_${category}`).callback()
   }
@@ -275,14 +311,13 @@ test('preflights categories independently and updates eligibility after option c
   main.geometry.coordinates.push(square('hole', 24.0001, 49.8001, .0002).geometry.coordinates[0])
   const app = await setup({
     venues: [main],
+    wmeCheckbox: true,
     geometry: line([24.0005, 49.8005], [24.002, 49.8005])
   })
   const [river, canal, forest, other] = app.elements('button')
-  assert.deepEqual(app.elements('h3').map(el => el.textContent), ['Actions', 'Settings'])
-  assert.equal(app.elements('section')[1].children.filter(el => el.tag === 'fieldset').length, 2)
   assert.ok([river, canal, forest, other].every(button => !button.disabled))
   assert.deepEqual(app.edits, [])
-  const [, , , attach] = app.elements('input')
+  const [, , attach] = app.elements('wz-checkbox', app.tabPane)
   attach.checked = true
   attach.listeners.change()
   await setImmediate()
@@ -294,6 +329,39 @@ test('preflights categories independently and updates eligibility after option c
   assert.deepEqual(app.edits, [])
   await forest.listeners.click()
   assert.equal(app.edits[0][1].category, 'FOREST_GROVE')
+})
+
+test('mounts width and actions only in the segment editor and reuses them after WME replaces it', async () => {
+  const app = await setup({ editorOpen: false, geometry: line([24, 49.8], [24.002, 49.8]) })
+  assert.equal(app.elements('button').length, 0)
+  assert.equal(app.elements('select').length, 0)
+  assert.deepEqual(app.elements('legend', app.tabPane).map(el => el.children[0].textContent), ['Conversion options'])
+  assert.equal(app.elements('input', app.tabPane).length, 4)
+
+  app.handlers.get('wme-feature-editor-opened')()
+  const firstEditor = app.showEditor(true)
+  await setImmediate()
+  assert.deepEqual(app.elements('wz-label', firstEditor).map(el => el.textContent), ['Street to River+'])
+  assert.equal(app.elements('legend', firstEditor).length, 0)
+  const buttons = app.elements('button', firstEditor)
+  assert.equal(buttons.length, 4)
+  assert.ok(buttons.every(button => !button.disabled))
+  const [width, endWidth] = app.elements('select', firstEditor)
+  const [uniform] = app.elements('input', firstEditor)
+  assert.equal(endWidth.parentElement.hidden, true)
+  uniform.checked = false
+  uniform.listeners.change()
+  assert.equal(endWidth.parentElement.hidden, false)
+  width.value = '20'
+  width.listeners.change()
+
+  const nextEditor = app.showEditor(true)
+  app.handlers.get('wme-feature-editor-opened')()
+  await setImmediate()
+  assert.deepEqual(app.elements('button', nextEditor), buttons)
+  assert.equal(app.elements('select', nextEditor)[0].value, '20')
+  assert.equal(app.elements('button', firstEditor).length, 0)
+  assert.deepEqual(app.edits, [])
 })
 
 test('keeps stale results disabled and converts only eligible segments in a mixed selection', async () => {
